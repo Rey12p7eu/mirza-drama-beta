@@ -837,6 +837,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                             it.lang + it.name + it.mainUrl + it::class.qualifiedName
                         }
                         APIHolder.apiMap = null
+                        // Reload home after providers are registered so the
+                        // home page can find the selected provider (e.g. Drakor)
+                        // instead of getting stuck on the loading shimmer.
+                        reloadHomeEvent(true)
                     } catch (e: Exception) {
                         logError(e)
                     }
