@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lagradost.cloudstream3.MainAPI
+import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.utils.TestingUtils.TestResultProvider
 import com.lagradost.cloudstream3.utils.TestingUtils.runSingleProviderTest
 import com.lagradost.cloudstream4.state.ActionHandler
@@ -28,6 +29,8 @@ import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
@@ -37,6 +40,8 @@ data class ImmutableTestResult(
     val language: String,
     val plugin: String?,
     override val uuid: Uuid,
+    /** File path of the plugin this provider comes from, null for built-in providers */
+    val sourcePlugin: String? = null,
     val log: PersistentList<LogItem> = persistentListOf(),
     val highestLogLevel: LogLevel = LogLevel.Verbose,
     val isLoading: Boolean = false,
@@ -113,6 +118,8 @@ data class TestState(
     ),
     val activeQueries: Int = 0,
     val internalApis: PersistentMap<Uuid, MainAPI> = persistentMapOf(),
+    /** How many extensions the last delete action removed, null when no feedback is pending */
+    val deleteFeedback: Int? = null,
 ) {
     val total: Int = internalApis.size
 }
@@ -122,10 +129,13 @@ data class TestState(
 sealed class TestAction {
     object Start : TestAction()
     object Cancel : TestAction()
+    object DeleteFailed : TestAction()
+    object ClearDeleteFeedback : TestAction()
     data class Init(val apis: List<MainAPI>) : TestAction()
     data class StartSingle(val uuid: Uuid) : TestAction()
     data class ClearSingle(val uuid: Uuid) : TestAction()
     data class CancelSingle(val uuid: Uuid) : TestAction()
+    data class DeleteSingle(val uuid: Uuid) : TestAction()
     data class Search(val query: String) : TestAction()
     data class SetLevel(val level: PersistentSet<LogLevel>) : TestAction()
 }
@@ -177,6 +187,24 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
                 }
             }
 
+            is TestAction.DeleteSingle -> {
+                viewModelScope.launch {
+                    deleteSingle(action.uuid)
+                }
+            }
+
+            TestAction.DeleteFailed -> {
+                viewModelScope.launch {
+                    deleteFailed()
+                }
+            }
+
+            TestAction.ClearDeleteFeedback -> {
+                updateState {
+                    copy(deleteFeedback = null)
+                }
+            }
+
             is TestAction.Init -> {
                 updateState {
                     /** We do a reverse map lookup here to keep the old data and insert new elements */
@@ -198,6 +226,7 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
                             name = entry.value.name,
                             plugin = null, // The readable plugin name is wonky af to get
                             uuid = entry.key,
+                            sourcePlugin = entry.value.sourcePlugin,
                         )
                     } + items.data).toPersistentMap()
 
@@ -234,6 +263,55 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
 
         for (api in apis) {
             runSingleTest(api)
+        }
+    }
+
+    /** Delete the plugin file behind one provider and remove its row, if any. Returns true when removed. */
+    private suspend fun deleteSingle(uuid: Uuid): Boolean {
+        val api = state.value.internalApis[uuid] ?: return false
+        val path = api.sourcePlugin ?: return false
+        val success = withContext(Dispatchers.IO) {
+            PluginManager.deletePlugin(File(path))
+        }
+        if (success) {
+            updateState {
+                copy(
+                    internalApis = internalApis - uuid,
+                    items = items.removing(uuid),
+                    deleteFeedback = 1,
+                )
+            }
+        }
+        return success
+    }
+
+    /** Delete every tested provider whose result is failed (Error/Fatal) and remove their rows. */
+    private suspend fun deleteFailed() {
+        val failedUuids = state.value.items.data.values
+            .filter { it.result != null && (it.highestLogLevel == LogLevel.Error || it.highestLogLevel == LogLevel.Fatal) }
+            .map { it.uuid }
+
+        var deleted = 0
+        for (uuid in failedUuids) {
+            val api = state.value.internalApis[uuid] ?: continue
+            val path = api.sourcePlugin ?: continue
+            val success = withContext(Dispatchers.IO) {
+                PluginManager.deletePlugin(File(path))
+            }
+            if (success) {
+                deleted++
+                updateState {
+                    copy(
+                        internalApis = internalApis - uuid,
+                        items = items.removing(uuid),
+                    )
+                }
+            }
+        }
+        if (deleted > 0) {
+            updateState {
+                copy(deleteFeedback = deleted)
+            }
         }
     }
 

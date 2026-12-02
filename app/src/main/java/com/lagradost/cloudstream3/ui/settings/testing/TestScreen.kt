@@ -1,5 +1,6 @@
 package com.lagradost.cloudstream3.ui.settings.testing
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +42,7 @@ import androidx.compose.ui.focus.FocusRequester.Companion.FocusRequesterFactory.
 import androidx.compose.ui.focus.FocusRequester.Companion.FocusRequesterFactory.component2
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -133,6 +135,19 @@ object TestScreen : Screen {
         state: TestState,
         onAction: (TestAction) -> Unit,
     ) {
+        val context = LocalContext.current
+        val deleteFeedback = state.deleteFeedback
+        LaunchedEffect(deleteFeedback) {
+            if (deleteFeedback != null && deleteFeedback > 0) {
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.extensions_deleted, deleteFeedback),
+                    Toast.LENGTH_SHORT
+                ).show()
+                onAction(TestAction.ClearDeleteFeedback)
+            }
+        }
+
         val (top, bottom) = remember { FocusRequester.createRefs() }
         val handleBack = LocalBackPress.current
         Scaffold(
@@ -232,6 +247,10 @@ object TestScreen : Screen {
                 FilterRow(state = state, onAction = onAction)
             }
 
+            item(key = "actions") {
+                ActionRow(state = state, onAction = onAction)
+            }
+
             items(
                 items = state.items.sorted,
                 key = { api -> api }
@@ -302,6 +321,70 @@ object TestScreen : Screen {
                 onAction = onAction,
             )
             Spacer(modifier = Modifier.width(MaterialTheme.padding.small))
+        }
+    }
+
+    @Composable
+    fun ActionRow(state: TestState, onAction: (TestAction) -> Unit) {
+        val loading = state.activeQueries > 0
+        /** Only failed providers that come from a plugin file can be deleted */
+        val failedCount = state.items.data.values.count {
+            it.result != null
+                    && it.sourcePlugin != null
+                    && (it.highestLogLevel == LogLevel.Error || it.highestLogLevel == LogLevel.Fatal)
+        }
+        var confirmDeleteFailed by remember { mutableStateOf(false) }
+
+        if (confirmDeleteFailed) {
+            AlertDialog(
+                containerColor = MaterialTheme.colorScheme.background,
+                onDismissRequest = { confirmDeleteFailed = false },
+                title = {
+                    Text(text = stringResource(R.string.delete_failed_extensions))
+                },
+                text = {
+                    Text(text = stringResource(R.string.delete_failed_confirm, failedCount))
+                },
+                confirmButton = {
+                    WhiteButton(text = stringResource(R.string.delete)) {
+                        confirmDeleteFailed = false
+                        onAction(TestAction.DeleteFailed)
+                    }
+                },
+                dismissButton = {
+                    BlackButton(text = stringResource(R.string.cancel)) {
+                        confirmDeleteFailed = false
+                    }
+                },
+            )
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = MaterialTheme.padding.medium,
+                    vertical = MaterialTheme.padding.small
+                )
+        ) {
+            WhiteButton(
+                text = if (loading) stringResource(R.string.stop) else stringResource(R.string.test_all),
+            ) {
+                if (loading) {
+                    onAction(TestAction.Cancel)
+                } else {
+                    onAction(TestAction.Start)
+                }
+            }
+
+            if (failedCount > 0) {
+                BlackButton(
+                    text = stringResource(R.string.delete_failed_extensions),
+                ) {
+                    confirmDeleteFailed = true
+                }
+            }
         }
     }
 
@@ -389,11 +472,36 @@ object TestScreen : Screen {
         modifier: Modifier = Modifier,
     ) {
         var dialogShown by remember { mutableStateOf(false) }
+        var confirmDelete by remember { mutableStateOf(false) }
 
         if (dialogShown) {
             TestResultDialog(result = result, onAction = onAction, dismiss = {
                 dialogShown = false
             })
+        }
+
+        if (confirmDelete) {
+            AlertDialog(
+                containerColor = MaterialTheme.colorScheme.background,
+                onDismissRequest = { confirmDelete = false },
+                title = {
+                    Text(text = stringResource(R.string.delete_plugin))
+                },
+                text = {
+                    Text(text = stringResource(R.string.delete_extension_confirm, result.name))
+                },
+                confirmButton = {
+                    WhiteButton(text = stringResource(R.string.delete)) {
+                        confirmDelete = false
+                        onAction(TestAction.DeleteSingle(result.uuid))
+                    }
+                },
+                dismissButton = {
+                    BlackButton(text = stringResource(R.string.cancel)) {
+                        confirmDelete = false
+                    }
+                },
+            )
         }
 
         Row(
@@ -427,6 +535,19 @@ object TestScreen : Screen {
             }
 
             Spacer(modifier = Modifier.width(MaterialTheme.padding.small))
+
+            /** Delete button, only for providers installed from a plugin file */
+            if (result.sourcePlugin != null) {
+                IconButton(
+                    onClick = { confirmDelete = true },
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onBackground)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.delete_24px),
+                        contentDescription = stringResource(R.string.delete_plugin),
+                    )
+                }
+            }
 
             IconButton(
                 onClick = {

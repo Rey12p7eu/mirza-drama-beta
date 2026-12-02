@@ -255,6 +255,11 @@
     <string name="test_failed">Failed</string>
     <string name="test_passed">Passed</string>
     <string name="test_warning">Warning</string>
+    <string name="test_all">Test all</string>
+    <string name="delete_failed_extensions">Delete failed</string>
+    <string name="delete_failed_confirm">Delete %1$d failed extensions?</string>
+    <string name="delete_extension_confirm">Delete extension \"%1$s\"?</string>
+    <string name="extensions_deleted">%1$d extensions deleted</string>
     <string name="resume">Resume</string>
     <string name="go_back_30">-30</string>
     <string name="go_forward_30">+30</string>
