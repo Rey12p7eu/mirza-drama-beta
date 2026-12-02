@@ -178,6 +178,12 @@ android {
             versionNameSuffix = "-PRE"
             versionCode = (System.currentTimeMillis() / 60000).toInt()
         }
+        create("beta") {
+            dimension = "state"
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-BETA"
+            versionCode = (System.currentTimeMillis() / 60000).toInt()
+        }
     }
 
     compileOptions {
