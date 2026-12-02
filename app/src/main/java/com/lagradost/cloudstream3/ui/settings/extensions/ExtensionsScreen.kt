@@ -255,10 +255,11 @@ object ExtensionsScreen : Screen {
     override fun Content() {
         // Kunci sandi: minta sandi setiap kali layar Extensions dibuka.
         var isUnlocked by remember { mutableStateOf(false) }
+        val backPress = LocalBackPress.current
         if (!isUnlocked) {
             ExtensionsPinDialog(
                 onUnlocked = { isUnlocked = true },
-                onCancel = { LocalBackPress.current?.invoke() }
+                onCancel = { backPress?.invoke() }
             )
             return
         }
