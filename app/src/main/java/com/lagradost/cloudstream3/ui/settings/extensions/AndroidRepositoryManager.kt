@@ -1,6 +1,5 @@
 package com.lagradost.cloudstream3.ui.settings.extensions
 
-import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
 import com.lagradost.cloudstream3.CommonActivity
 import com.lagradost.cloudstream3.ErrorLoadingException
 import com.lagradost.cloudstream3.InternalAPI
@@ -59,8 +58,10 @@ object AndroidRepositoryManager : RepositoryManager {
         )
 
     override fun getRepositories(): List<RepositoryInfo> {
-        return ((getKey<Array<RepositoryData>>(REPOSITORIES_KEY)
-            ?: emptyArray()) + PREBUILT_REPOSITORIES).map { info ->
+        // Baca dari kunci per-akun yang sama dengan tempat addRepository
+        // menyimpan, supaya repo yang dimasukkan tidak hilang dari daftar.
+        return ((com.lagradost.cloudstream3.plugins.RepositoryManager.getRepositories())
+            + PREBUILT_REPOSITORIES).map { info ->
             info.toInfo()
         }
     }
