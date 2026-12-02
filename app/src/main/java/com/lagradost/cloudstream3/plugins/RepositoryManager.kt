@@ -100,8 +100,24 @@ object RepositoryManager {
     const val ONLINE_PLUGINS_FOLDER = "Extensions"
     fun accountRepositoriesKey() =
     "${DataStoreHelper.currentAccount}/$REPOSITORIES_KEY"
+    /**
+     * Built-in repositories (Mirza drama Beta). These are part of the app,
+     * but they are only URLs — the plugin list and all updates are still
+     * fetched from the original repositories, so they stay up to date
+     * whenever the originals publish a new version.
+     */
+    private val BUILTIN_REPOSITORIES = arrayOf(
+        RepositoryData("byimam2nd Repo", "https://raw.githubusercontent.com/byimam2nd/oce/master/repo.json"),
+        RepositoryData("AnimeX", "https://raw.githubusercontent.com/HatsuneMikuUwU/cloudstream-extensions-uwu/refs/heads/master/repo.json"),
+        RepositoryData("nonton-indo", "https://raw.githubusercontent.com/ExtremeBoyGG/nonton-indo/builds/repo.json"),
+        RepositoryData("CloudX", "https://raw.githubusercontent.com/Asm0d3usX/CloudX/builds/repo.json"),
+        RepositoryData("MiraiExt", "https://raw.githubusercontent.com/arranoust/MiraiExt-CloudStream/builds/repo.json"),
+        RepositoryData("Indostream Repo", "https://raw.githubusercontent.com/TeKuma25/IndoStream/builds/repo.json"),
+    )
+
     val PREBUILT_REPOSITORIES: Array<RepositoryData> by lazy {
-        getKey<Array<RepositoryData>>("PREBUILT_REPOSITORIES") ?: emptyArray()
+        val fromKey = getKey<Array<RepositoryData>>("PREBUILT_REPOSITORIES") ?: emptyArray()
+        (BUILTIN_REPOSITORIES + fromKey).distinctBy { it.url }.toTypedArray()
     }
     private val GH_REGEX =
         Regex("^https://raw.githubusercontent.com/([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)/(.*)$")
