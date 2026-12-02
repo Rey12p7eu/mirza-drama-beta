@@ -54,10 +54,23 @@ private val ADULT_TITLE_REGEX = Regex(
     RegexOption.IGNORE_CASE
 )
 
+/**
+ * JAV catalogue codes: 2-6 uppercase letters, a dash, then 3-4 digits
+ * (JUQ-878, JUR-161, SONE-751, SSIS-123, STARS-123). These are almost
+ * always adult titles even when the title has no adult keyword.
+ * The digit count keeps lookalikes out: AK-47, COVID-19, U-571, T-800
+ * and SR-71 all have too few digits or letters to match.
+ */
+private val JAV_CODE_REGEX = Regex(
+    "(?<!\\w)[A-Z]{2,6}-\\d{3,4}(?!\\w)",
+    RegexOption.IGNORE_CASE
+)
+
 /** True when a search result is adult content: tagged NSFW, or its title contains an adult keyword. */
 fun isAdultSearchResult(response: SearchResponse): Boolean {
     if (response.type == TvType.NSFW) return true
-    return ADULT_TITLE_REGEX.containsMatchIn(response.name)
+    val name = response.name
+    return ADULT_TITLE_REGEX.containsMatchIn(name) || JAV_CODE_REGEX.containsMatchIn(name)
 }
 
 class SearchViewModel : ViewModel() {
