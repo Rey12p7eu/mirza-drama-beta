@@ -7,7 +7,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.lagradost.cloudstream3.databinding.LibraryListRowBinding
-import com.lagradost.cloudstream3.utils.ImageModuleCoil.loadImage
+import com.lagradost.cloudstream3.utils.ImageLoader.loadImage
 
 /**
  * One row in the Library list (Riwayat / Unduhan), styled like a file list:
