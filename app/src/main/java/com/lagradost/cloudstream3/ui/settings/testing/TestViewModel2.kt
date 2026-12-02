@@ -276,7 +276,7 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
         if (success) {
             updateState {
                 copy(
-                    internalApis = internalApis - uuid,
+                    internalApis = internalApis.remove(uuid),
                     items = items.removing(uuid),
                     deleteFeedback = 1,
                 )
@@ -302,7 +302,7 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
                 deleted++
                 updateState {
                     copy(
-                        internalApis = internalApis - uuid,
+                        internalApis = internalApis.remove(uuid),
                         items = items.removing(uuid),
                     )
                 }
