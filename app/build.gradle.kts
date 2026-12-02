@@ -181,6 +181,14 @@ android {
         create("beta") {
             dimension = "state"
             applicationIdSuffix = ".beta"
+            // Reuses the prerelease signing config (reads SIGNING_KEY_*
+            // env vars + keystore restored by CI) so beta builds are
+            // signed with the dedicated beta keystore.
+            if (signingConfigs.names.contains("prerelease")) {
+                signingConfig = signingConfigs.getByName("prerelease")
+            } else {
+                logger.warn("No prerelease signing config!")
+            }
             versionNameSuffix = "-BETA"
             versionCode = (System.currentTimeMillis() / 60000).toInt()
         }
