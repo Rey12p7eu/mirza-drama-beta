@@ -10,6 +10,7 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKeys
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 import com.lagradost.cloudstream3.HomePageList
 import com.lagradost.cloudstream3.SearchResponse
+import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.amap
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.debugAssert
@@ -31,6 +32,33 @@ data class ExpandableSearchList(
 )
 
 const val SEARCH_HISTORY_KEY = "search_history"
+
+/**
+ * Words that mark a search result as adult content, even when the provider
+ * does not tag it as NSFW. Matched as whole words in the title,
+ * case-insensitive, so "Bokep Indo" is hidden but "Java" is not caught by "jav".
+ * This only hides results from search; it does not delete or block anything.
+ */
+private val ADULT_TITLE_KEYWORDS = listOf(
+    // Indonesian
+    "bokep", "ngentot", "memek", "kontol", "bugil", "telanjang", "mesum",
+    "sange", "coli", "ngocok", "esek", "porno", "blue film",
+    // English / global
+    "porn", "pornhub", "xvideos", "xnxx", "xhamster", "onlyfans", "jav",
+    "hentai", "milf", "pussy", "cock", "fuck", "nude",
+    "naked", "erotic", "xxx",
+)
+
+private val ADULT_TITLE_REGEX = Regex(
+    "(?<!\\w)(${ADULT_TITLE_KEYWORDS.joinToString("|") { Regex.escape(it) }})(?!\\w)",
+    RegexOption.IGNORE_CASE
+)
+
+/** True when a search result is adult content: tagged NSFW, or its title contains an adult keyword. */
+fun isAdultSearchResult(response: SearchResponse): Boolean {
+    if (response.type == TvType.NSFW) return true
+    return ADULT_TITLE_REGEX.containsMatchIn(response.name)
+}
 
 class SearchViewModel : ViewModel() {
     private val _searchResponse: MutableLiveData<Resource<ExpandableSearchList>> =
@@ -147,7 +175,7 @@ class SearchViewModel : ViewModel() {
 
                     // just to be sure we are not adding the same shit for some reason
                     // Avoids weird behavior in the recyclerview by recreating the list
-                    this.list = (this.list + nextValue.items).distinctBy { it.url }
+                    this.list = (this.list + nextValue.items.filterNot { isAdultSearchResult(it) }).distinctBy { it.url }
                 } ?: debugWarning {
                     "Expanded an item not in search load named $name, current list is ${expandableSearches.keys}"
                 }
@@ -237,7 +265,11 @@ class SearchViewModel : ViewModel() {
                     if (search is Resource.Success) {
                         val searchValue = search.value
                         expandableSearches[a.name] =
-                            ExpandableSearchList(searchValue.items, 1, searchValue.hasNext)
+                            ExpandableSearchList(
+                                searchValue.items.filterNot { isAdultSearchResult(it) },
+                                1,
+                                searchValue.hasNext
+                            )
                     }
 
                     _currentSearch.postValue(expandableSearches)
