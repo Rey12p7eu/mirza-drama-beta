@@ -154,6 +154,10 @@ class ProviderPreferences(preferences: PreferenceStore) {
     val displayDubSub = preferences.getStringSet(
         "display_sub_key", defaultDub
     )
+
+    val hideAdultSearch = preferences.getBoolean(
+        "hide_adult_search_key", true
+    )
 }
 
 enum class SoftwareDecoding {

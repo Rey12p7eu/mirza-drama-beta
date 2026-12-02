@@ -154,6 +154,12 @@ object SettingsGeneralScreen : SearchableSettings {
                         }
                         return@MultiSelectListPreference false
                     }),
+                Preference.PreferenceItem.SwitchPreference(
+                    title = stringResource(R.string.hide_adult_search),
+                    subtitle = stringResource(R.string.hide_adult_search_summary),
+                    icon = painterResource(R.drawable.ic_baseline_visibility_off_24),
+                    preference = settings.provider.hideAdultSearch
+                ),
             )),
 
             Preference.PreferenceGroup(

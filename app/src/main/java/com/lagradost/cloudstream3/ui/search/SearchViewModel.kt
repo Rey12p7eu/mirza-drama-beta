@@ -4,11 +4,14 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.APIHolder.apis
+import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKeys
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 import com.lagradost.cloudstream3.HomePageList
+import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.amap
@@ -66,8 +69,16 @@ private val JAV_CODE_REGEX = Regex(
     RegexOption.IGNORE_CASE
 )
 
+/** Whether the adult-content search filter is turned on in settings (default on). */
+fun isHideAdultSearchEnabled(): Boolean {
+    val context = CloudStreamApp.context ?: return true
+    return PreferenceManager.getDefaultSharedPreferences(context)
+        .getBoolean(context.getString(R.string.hide_adult_search_key), true)
+}
+
 /** True when a search result is adult content: tagged NSFW, or its title contains an adult keyword. */
 fun isAdultSearchResult(response: SearchResponse): Boolean {
+    if (!isHideAdultSearchEnabled()) return false
     if (response.type == TvType.NSFW) return true
     val name = response.name
     return ADULT_TITLE_REGEX.containsMatchIn(name) || JAV_CODE_REGEX.containsMatchIn(name)
