@@ -113,6 +113,7 @@ object RepositoryManager {
         RepositoryData("CloudX", "https://raw.githubusercontent.com/Asm0d3usX/CloudX/builds/repo.json"),
         RepositoryData("MiraiExt", "https://raw.githubusercontent.com/arranoust/MiraiExt-CloudStream/builds/repo.json"),
         RepositoryData("Indostream Repo", "https://raw.githubusercontent.com/TeKuma25/IndoStream/builds/repo.json"),
+        RepositoryData("KINGPOKY", "https://raw.githubusercontent.com/kingpoky/cloudstream-repo/builds/repo.json"),
     )
 
     val PREBUILT_REPOSITORIES: Array<RepositoryData> by lazy {
