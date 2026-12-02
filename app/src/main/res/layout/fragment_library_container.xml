@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/library_container_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/primaryGrayBackground"
+    android:orientation="vertical">
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/library_section_tab_layout"
+        style="@style/Theme.Widget.Tabs"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="?attr/primaryGrayBackground"
+        android:focusable="true"
+        android:paddingHorizontal="5dp"
+        app:tabGravity="fill"
+        app:tabIndicator="@drawable/indicator_background"
+        app:tabIndicatorColor="?attr/white"
+        app:tabIndicatorGravity="center"
+        app:tabIndicatorHeight="30dp"
+        app:tabMode="fixed"
+        app:tabRippleColor="?attr/textColor"
+        app:tabSelectedTextColor="?attr/primaryBlackBackground"
+        app:tabTextAppearance="@style/TabNoCaps"
+        app:tabTextColor="?attr/textColor" />
+
+    <FrameLayout
+        android:id="@+id/library_section_container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>
