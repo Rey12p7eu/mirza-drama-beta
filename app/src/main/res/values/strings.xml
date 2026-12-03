@@ -366,6 +366,14 @@
     <string name="video_disk_description">Causes problems if set too high on devices with low storage space, such as Android TV.</string>
     <string name="dns_pref">DNS over HTTPS</string>
     <string name="dns_pref_summary">Useful for bypassing ISP blocks</string>
+    <string name="custom_dns_url">Custom DNS URL</string>
+    <string name="custom_dns_url_summary">DoH URL, e.g. https://doh.example.com/dns-query. Only used when DNS is set to Custom.</string>
+    <string name="custom_dns_bootstrap">Custom DNS bootstrap IPs</string>
+    <string name="custom_dns_bootstrap_summary">Comma-separated IPs used to reach the DoH server, e.g. 1.1.1.1, 8.8.8.8. Optional. Only used when DNS is set to Custom.</string>
+    <string name="test_custom_dns">Test custom DNS</string>
+    <string name="test_custom_dns_summary">Check whether the custom DNS can resolve a hostname</string>
+    <string name="custom_dns_ok">Custom DNS works</string>
+    <string name="custom_dns_failed">Custom DNS failed</string>
     <string name="jsdelivr_proxy">GitHub Proxy</string>
     <string name="jsdelivr_enabled">Could not reach GitHub. Turning on jsDelivr proxy…</string>
     <string name="jsdelivr_proxy_summary">Bypass blocking of raw github URLs using jsDelivr. May cause updates to be delayed by few days.</string>

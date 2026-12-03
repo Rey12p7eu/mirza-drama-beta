@@ -1,6 +1,9 @@
 package com.lagradost.cloudstream3.network
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.dnsoverhttps.DnsOverHttps
 import java.net.InetAddress
@@ -19,6 +22,60 @@ fun OkHttpClient.Builder.addGenericDns(url: String, ips: List<String>) = dns(
         )
         .build()
 )
+
+/**
+ * Apply a user supplied DoH server. Returns false (and leaves the builder
+ * untouched, so the client falls back to system DNS) when the URL or any
+ * bootstrap IP is invalid, instead of crashing the app.
+ */
+fun OkHttpClient.Builder.addCustomDns(url: String, ips: List<String>): Boolean {
+    val httpUrl = url.trim().toHttpUrlOrNull() ?: return false
+    val hosts = try {
+        ips.map { InetAddress.getByName(it) }
+    } catch (e: Exception) {
+        return false
+    }
+    return try {
+        dns(
+            DnsOverHttps
+                .Builder()
+                .client(build())
+                .url(httpUrl)
+                .bootstrapDnsHosts(hosts)
+                .build()
+        )
+        true
+    } catch (e: Exception) {
+        false
+    }
+}
+
+/**
+ * Test whether a custom DoH server works by resolving a hostname through it.
+ * Returns the resolved addresses on success, or the error on failure.
+ */
+suspend fun testCustomDns(url: String, ips: List<String>): Result<List<InetAddress>> {
+    return withContext(Dispatchers.IO) {
+        try {
+            val httpUrl = url.trim().toHttpUrlOrNull()
+                ?: return@withContext Result.failure(IllegalArgumentException("Invalid URL"))
+            val hosts = ips.map { InetAddress.getByName(it) }
+            val doh = DnsOverHttps.Builder()
+                .client(OkHttpClient())
+                .url(httpUrl)
+                .bootstrapDnsHosts(hosts)
+                .build()
+            val addresses = doh.lookup("example.com")
+            if (addresses.isEmpty()) {
+                Result.failure(IllegalStateException("No addresses returned"))
+            } else {
+                Result.success(addresses)
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}
 
 fun OkHttpClient.Builder.addGoogleDns() = (
         addGenericDns(

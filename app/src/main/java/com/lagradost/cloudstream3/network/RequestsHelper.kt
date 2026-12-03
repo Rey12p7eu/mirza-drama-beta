@@ -3,6 +3,7 @@ package com.lagradost.cloudstream3.network
 import android.content.Context
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.USER_AGENT
+import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.nicehttp.Requests
 import com.lagradost.nicehttp.ignoreAllSSLErrors
@@ -63,6 +64,22 @@ fun buildDefaultClient(context: Context, ignoreSSL: Boolean = false): OkHttpClie
                 7 -> addDnsSbDns()
                 8 -> addCanadianShieldDns()
                 9 -> addTiarDns()
+                10 -> {
+                    // Custom DoH server entered by the user in Settings > General.
+                    // Invalid URL/IPs are ignored (system DNS is used instead)
+                    // so a bad entry can never break the app.
+                    val customUrl = settingsManager.getString(
+                        context.getString(R.string.custom_dns_url_key), ""
+                    ) ?: ""
+                    val bootstrapStr = settingsManager.getString(
+                        context.getString(R.string.custom_dns_bootstrap_key), ""
+                    ) ?: ""
+                    val bootstrapIps = bootstrapStr.split(",")
+                        .map { it.trim() }.filter { it.isNotEmpty() }
+                    if (!addCustomDns(customUrl, bootstrapIps)) {
+                        logError(Exception("Invalid custom DNS ($customUrl), falling back to system DNS"))
+                    }
+                }
             }
         }
         // Needs to be build as otherwise the other builders will change this object

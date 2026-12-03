@@ -219,6 +219,12 @@ class GeneralPreferences(preferences: PreferenceStore) {
     /** Please note that it used R.array.dns_pref before, this was a bug and caused this setting to be language sensitive **/
     val dns = preferences.getInt("dns_key", 0)
 
+    /** Custom DoH server, used when dns == 10 (Custom). */
+    val customDnsUrl = preferences.getString("custom_dns_url_key", "")
+
+    /** Comma-separated bootstrap IPs for the custom DoH server. Optional. */
+    val customDnsBootstrapIps = preferences.getString("custom_dns_bootstrap_key", "")
+
     /** Very weird setKey based usage, just having this setting might not do it */
     val jsdelivrProxy = preferences.getBoolean("jsdelivr_proxy_key", false)
 

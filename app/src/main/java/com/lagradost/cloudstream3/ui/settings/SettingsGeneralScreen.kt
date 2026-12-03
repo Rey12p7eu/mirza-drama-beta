@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.integerArrayResource
@@ -27,6 +28,7 @@ import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.insecureApp
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.network.initClient
+import com.lagradost.cloudstream3.network.testCustomDns
 import com.lagradost.cloudstream3.ui.settings.SettingsFragmentScreen.launchSafe
 import com.lagradost.cloudstream3.ui.settings.SettingsProvidersScreen.toStringRes
 import com.lagradost.cloudstream3.utils.BatteryOptimizationChecker.isAppRestricted
@@ -45,6 +47,7 @@ import com.mihon.presentation.settings.SearchableSettings
 import com.mihon.presentation.settings.collectAsState
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentMap
+import kotlinx.coroutines.launch
 import com.lagradost.cloudstream3.utils.accountAppSettings
 
 object SettingsGeneralScreen : SearchableSettings {
@@ -54,6 +57,8 @@ object SettingsGeneralScreen : SearchableSettings {
     @Composable
     override fun getPreferences(): List<Preference> {
         val settings = rememberAccountAppSettings()
+        val scope = rememberCoroutineScope()
+        val context = LocalContext.current
 
         // TODO Refactor entirely to use a different file path selector ect like QuickNovel
         val selectFileSelector =
@@ -244,6 +249,59 @@ object SettingsGeneralScreen : SearchableSettings {
                                 insecureApp.initClient(ctx, ignoreSSL = true)
                             }
                             return@ListPreference true
+                        },
+                    ),
+                    Preference.PreferenceItem.EditTextPreference(
+                        title = stringResource(R.string.custom_dns_url),
+                        subtitle = stringResource(R.string.custom_dns_url_summary),
+                        preference = settings.general.customDnsUrl,
+                        onValueChanged = { newValue ->
+                            settings.general.customDnsUrl.set(newValue)
+                            (CloudStreamApp.context)?.let { ctx ->
+                                app.initClient(ctx, ignoreSSL = false)
+                                @OptIn(UnsafeSSL::class)
+                                insecureApp.initClient(ctx, ignoreSSL = true)
+                            }
+                            return@EditTextPreference true
+                        },
+                    ),
+                    Preference.PreferenceItem.EditTextPreference(
+                        title = stringResource(R.string.custom_dns_bootstrap),
+                        subtitle = stringResource(R.string.custom_dns_bootstrap_summary),
+                        preference = settings.general.customDnsBootstrapIps,
+                        onValueChanged = { newValue ->
+                            settings.general.customDnsBootstrapIps.set(newValue)
+                            (CloudStreamApp.context)?.let { ctx ->
+                                app.initClient(ctx, ignoreSSL = false)
+                                @OptIn(UnsafeSSL::class)
+                                insecureApp.initClient(ctx, ignoreSSL = true)
+                            }
+                            return@EditTextPreference true
+                        },
+                    ),
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(R.string.test_custom_dns),
+                        subtitle = stringResource(R.string.test_custom_dns_summary),
+                        icon = painterResource(R.drawable.baseline_network_ping_24),
+                        onClick = {
+                            val url = settings.general.customDnsUrl.get()
+                            val bootstrap = settings.general.customDnsBootstrapIps.get()
+                                .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                            scope.launch {
+                                val result = testCustomDns(url, bootstrap)
+                                result.fold(
+                                    onSuccess = { addresses ->
+                                        showToast(
+                                            "${context.getString(R.string.custom_dns_ok)}: example.com -> ${addresses.firstOrNull()?.hostAddress}"
+                                        )
+                                    },
+                                    onFailure = { e ->
+                                        showToast(
+                                            "${context.getString(R.string.custom_dns_failed)}: ${e.message}"
+                                        )
+                                    }
+                                )
+                            }
                         },
                     ),
                     Preference.PreferenceItem.SwitchPreference(

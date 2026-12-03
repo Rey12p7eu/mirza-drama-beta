@@ -773,7 +773,10 @@ class CS3IPlayer : IPlayer {
             // Pakai kunci yang salah membuat penjaga ini tidak pernah jalan.
             val dns = settingsManager.getInt(context.getString(R.string.dns_key), 0)
 
-            if (dns == 9) {
+            // Any DNS selected (built-in or custom): do not use Cronet, so the
+            // player goes through OkHttp and the chosen DNS actually applies
+            // to video. DNS off (0) keeps Cronet as before.
+            if (dns != 0) {
                 return null
             }
             // Fast case, no need to recreate it
