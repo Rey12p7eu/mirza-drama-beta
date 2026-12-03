@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -247,6 +248,10 @@ object TestScreen : Screen {
                 FilterRow(state = state, onAction = onAction)
             }
 
+            item(key = "checks") {
+                CheckRow(state = state, onAction = onAction)
+            }
+
             item(key = "actions") {
                 ActionRow(state = state, onAction = onAction)
             }
@@ -280,6 +285,68 @@ object TestScreen : Screen {
         LogText(level = item.level, message = item.message, modifier = modifier, onClick = {
             clipboardHelper(txt("Log"), item.format())
         })
+    }
+
+    @Composable
+    fun CheckRow(state: TestState, onAction: (TestAction) -> Unit) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MaterialTheme.padding.small),
+        ) {
+            CheckItem(
+                label = stringResource(R.string.test_check_homepage),
+                checked = state.checkHomepage,
+                onCheckedChange = { checked ->
+                    onAction(
+                        TestAction.SetChecks(
+                            checkHomepage = checked,
+                            checkSearch = state.checkSearch,
+                            checkPlayback = state.checkPlayback,
+                        )
+                    )
+                },
+            )
+            CheckItem(
+                label = stringResource(R.string.test_check_search),
+                checked = state.checkSearch,
+                onCheckedChange = { checked ->
+                    onAction(
+                        TestAction.SetChecks(
+                            checkHomepage = state.checkHomepage,
+                            checkSearch = checked,
+                            checkPlayback = state.checkPlayback,
+                        )
+                    )
+                },
+            )
+            CheckItem(
+                label = stringResource(R.string.test_check_playback),
+                checked = state.checkPlayback,
+                onCheckedChange = { checked ->
+                    onAction(
+                        TestAction.SetChecks(
+                            checkHomepage = state.checkHomepage,
+                            checkSearch = state.checkSearch,
+                            checkPlayback = checked,
+                        )
+                    )
+                },
+            )
+        }
+    }
+
+    @Composable
+    fun CheckItem(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onCheckedChange(!checked) },
+        ) {
+            Checkbox(checked = checked, onCheckedChange = onCheckedChange)
+            Text(text = label)
+        }
     }
 
     @Composable

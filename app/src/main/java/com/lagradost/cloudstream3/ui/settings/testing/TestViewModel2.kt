@@ -3,10 +3,13 @@ package com.lagradost.cloudstream3.ui.settings.testing
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.plugins.PluginManager
+import com.lagradost.cloudstream3.utils.TestingUtils.ProviderTestOptions
 import com.lagradost.cloudstream3.utils.TestingUtils.TestResultProvider
 import com.lagradost.cloudstream3.utils.TestingUtils.runSingleProviderTest
+import com.lagradost.cloudstream3.utils.accountAppSettings
 import com.lagradost.cloudstream4.state.ActionHandler
 import com.lagradost.cloudstream4.state.DefaultStateContainer
 import com.lagradost.cloudstream4.state.DerivedState
@@ -128,6 +131,10 @@ data class TestState(
     val internalApis: PersistentMap<Uuid, MainAPI> = persistentMapOf(),
     /** How many extensions the last delete action removed, null when no feedback is pending */
     val deleteFeedback: Int? = null,
+    /** Which checks the test runs (ticked by the user, persisted per account) */
+    val checkHomepage: Boolean = true,
+    val checkSearch: Boolean = true,
+    val checkPlayback: Boolean = true,
 ) {
     val total: Int = internalApis.size
 }
@@ -146,6 +153,11 @@ sealed class TestAction {
     data class DeleteSingle(val uuid: Uuid) : TestAction()
     data class Search(val query: String) : TestAction()
     data class SetLevel(val level: PersistentSet<LogLevel>) : TestAction()
+    data class SetChecks(
+        val checkHomepage: Boolean,
+        val checkSearch: Boolean,
+        val checkPlayback: Boolean,
+    ) : TestAction()
 }
 
 class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateContainer(TestState()),
@@ -162,6 +174,20 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
     /** The running "Test all" job, so Stop can cancel it. */
     private var runAllJob: Job? = null
 
+    init {
+        // Load the ticked checks (persisted per account); defaults are all on.
+        CloudStreamApp.context?.let { ctx ->
+            val settings = accountAppSettings(ctx)
+            updateState {
+                copy(
+                    checkHomepage = settings.general.testCheckHomepage.get(),
+                    checkSearch = settings.general.testCheckSearch.get(),
+                    checkPlayback = settings.general.testCheckPlayback.get(),
+                )
+            }
+        }
+    }
+
     override fun onAction(action: TestAction) {
         when (action) {
             TestAction.Cancel -> {
@@ -173,9 +199,12 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
             }
 
             TestAction.Start -> {
-                runAllJob?.cancel()
-                runAllJob = viewModelScope.launch {
-                    runAll()
+                // Nothing ticked: nothing to check.
+                if (state.value.checkHomepage || state.value.checkSearch || state.value.checkPlayback) {
+                    runAllJob?.cancel()
+                    runAllJob = viewModelScope.launch {
+                        runAll()
+                    }
                 }
             }
 
@@ -223,6 +252,23 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
             TestAction.ClearDeleteFeedback -> {
                 updateState {
                     copy(deleteFeedback = null)
+                }
+            }
+
+            is TestAction.SetChecks -> {
+                updateState {
+                    copy(
+                        checkHomepage = action.checkHomepage,
+                        checkSearch = action.checkSearch,
+                        checkPlayback = action.checkPlayback,
+                    )
+                }
+                // Persist the ticked checks (per account) so they survive restarts.
+                CloudStreamApp.context?.let { ctx ->
+                    val settings = accountAppSettings(ctx)
+                    settings.general.testCheckHomepage.set(action.checkHomepage)
+                    settings.general.testCheckSearch.set(action.checkSearch)
+                    settings.general.testCheckPlayback.set(action.checkPlayback)
                 }
             }
 
@@ -301,6 +347,14 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
 
     /** Runs one provider test in the caller's coroutine, with a timeout. */
     private suspend fun executeTest(uuid: Uuid) {
+        val options = ProviderTestOptions(
+            checkHomepage = state.value.checkHomepage,
+            checkSearch = state.value.checkSearch,
+            checkPlayback = state.value.checkPlayback,
+        )
+        // Nothing ticked: nothing to check.
+        if (!options.checkHomepage && !options.checkSearch && !options.checkPlayback) return
+
         val internalApi = state.value.internalApis[uuid] ?: return
 
         updateState {
@@ -334,7 +388,7 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
 
         val result = try {
             withTimeout(providerTestTimeoutMs) {
-                runSingleProviderTest(internalApi, logger)
+                runSingleProviderTest(internalApi, logger, options)
             }
         } catch (e: TimeoutCancellationException) {
             logger.e("Test", "Timed out after ${providerTestTimeoutMs / 1000} seconds")

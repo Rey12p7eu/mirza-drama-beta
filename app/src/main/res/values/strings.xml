@@ -374,6 +374,9 @@
     <string name="test_custom_dns_summary">Check whether the custom DNS can resolve a hostname</string>
     <string name="custom_dns_ok">Custom DNS works</string>
     <string name="custom_dns_failed">Custom DNS failed</string>
+    <string name="test_check_homepage">Laman bisa dibuka</string>
+    <string name="test_check_search">Search berfungsi</string>
+    <string name="test_check_playback">Video bisa diputar</string>
     <string name="jsdelivr_proxy">GitHub Proxy</string>
     <string name="jsdelivr_enabled">Could not reach GitHub. Turning on jsDelivr proxy…</string>
     <string name="jsdelivr_proxy_summary">Bypass blocking of raw github URLs using jsDelivr. May cause updates to be delayed by few days.</string>

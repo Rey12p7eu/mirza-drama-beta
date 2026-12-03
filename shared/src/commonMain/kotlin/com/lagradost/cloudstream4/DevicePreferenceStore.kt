@@ -225,6 +225,11 @@ class GeneralPreferences(preferences: PreferenceStore) {
     /** Comma-separated bootstrap IPs for the custom DoH server. Optional. */
     val customDnsBootstrapIps = preferences.getString("custom_dns_bootstrap_key", "")
 
+    /** Which steps the Provider test runs (all on by default). */
+    val testCheckHomepage = preferences.getBoolean("test_check_homepage_key", true)
+    val testCheckSearch = preferences.getBoolean("test_check_search_key", true)
+    val testCheckPlayback = preferences.getBoolean("test_check_playback_key", true)
+
     /** Very weird setKey based usage, just having this setting might not do it */
     val jsdelivrProxy = preferences.getBoolean("jsdelivr_proxy_key", false)
 

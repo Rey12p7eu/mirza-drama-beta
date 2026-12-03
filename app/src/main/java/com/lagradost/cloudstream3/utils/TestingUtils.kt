@@ -286,51 +286,81 @@ object TestingUtils {
         }
     }
 
-    suspend fun runSingleProviderTest(api: MainAPI, logger: Log): TestResultProvider {
+    /** Which steps a provider test runs. All on by default; the user can
+     * tick them on/off in the Provider test screen. */
+    data class ProviderTestOptions(
+        val checkHomepage: Boolean = true,
+        val checkSearch: Boolean = true,
+        val checkPlayback: Boolean = true,
+    )
+
+    suspend fun runSingleProviderTest(
+        api: MainAPI,
+        logger: Log,
+        options: ProviderTestOptions = ProviderTestOptions(),
+    ): TestResultProvider {
         val tag = "Test"
         return try {
             logger.i(tag, "Trying ${api.name}")
 
-            // Test Homepage
-            val homepage = testHomepage(api, logger)
-            assertTrue("Homepage failed to load", homepage.success)
-            val homePageList = (homepage as? TestResultList)?.results ?: emptyList()
+            // Test Homepage (only when ticked)
+            var homePageList: List<SearchResponse> = emptyList()
+            if (options.checkHomepage) {
+                val homepage = testHomepage(api, logger)
+                assertTrue("Homepage failed to load", homepage.success)
+                homePageList = (homepage as? TestResultList)?.results ?: emptyList()
+            }
 
-            // Test Search Results
-            val searchQueries =
-                // Use the random 3 home page results as queries since they are guaranteed to exist
-                (homePageList.shuffled(Random).take(3).map { it.name.split(" ").first() } +
-                        // If home page is sparse then use generic search queries
-                        listOf("over", "iron", "guy")).take(3)
+            // Test Search Results (only when ticked).
+            // Queries come from the homepage when it was tested, otherwise
+            // from generic fallback queries.
+            var searchResults: TestResultList? = null
+            if (options.checkSearch) {
+                val searchQueries =
+                    // Use the random 3 home page results as queries since they are guaranteed to exist
+                    (homePageList.shuffled(Random).take(3).map { it.name.split(" ").first() } +
+                            // If home page is sparse then use generic search queries
+                            listOf("over", "iron", "guy")).take(3)
 
-            val searchResults = testSearch(api, searchQueries, logger)
-            assertTrue("Failed to get search results", searchResults.success)
-            searchResults as TestResultList
+                val result = testSearch(api, searchQueries, logger)
+                assertTrue("Failed to get search results", result.success)
+                searchResults = result as TestResultList
+            }
 
-            // Test Load and LoadLinks
-            // Only try the first 3 search results to prevent spamming
-            val success = searchResults.results.take(3).any { searchResponse ->
-                logger.i("Search", "Testing search result: ${searchResponse.url}")
-                val loadResponse = testLoad(api, searchResponse, logger)
-                if (loadResponse !is TestResultLoad) {
-                    false
-                } else {
-                    if (loadResponse.shouldLoadLinks) {
-                        testLinkLoading(api, loadResponse.extractorData, logger).success
+            // Test Load and LoadLinks (only when ticked).
+            // Play a video straight from the search results when search was
+            // tested, otherwise straight from the homepage.
+            // Only try the first 3 items to prevent spamming.
+            if (options.checkPlayback) {
+                val itemsToPlay = searchResults?.results?.takeIf { it.isNotEmpty() }
+                    ?: homePageList
+                assertTrue(
+                    "Nothing to play: homepage and search returned no items",
+                    itemsToPlay.isNotEmpty()
+                )
+                val success = itemsToPlay.take(3).any { item ->
+                    logger.i(tag, "Testing item: ${item.url}")
+                    val loadResponse = testLoad(api, item, logger)
+                    if (loadResponse !is TestResultLoad) {
+                        false
                     } else {
-                        logger.i(tag, "Skipping link loading test")
-                        true
+                        if (loadResponse.shouldLoadLinks) {
+                            testLinkLoading(api, loadResponse.extractorData, logger).success
+                        } else {
+                            logger.i(tag, "Skipping link loading test")
+                            true
+                        }
                     }
+                }
+                if (!success) {
+                    logger.e(tag, "Link loading failed")
+                    return TestResultProvider(false, null)
                 }
             }
 
-            if (success) {
-                logger.i(tag, "Success ${api.name}")
-                TestResultProvider(true, null)
-            } else {
-                logger.e(tag, "Link loading failed")
-                TestResultProvider(false, null)
-            }
+            // Every ticked check passed (or nothing was ticked).
+            logger.i(tag, "Success ${api.name}")
+            TestResultProvider(true, null)
         } catch (e : CancellationException) {
             logger.e(tag, "Testing of ${api.name} was cancelled")
             TestResultProvider(false, e)
