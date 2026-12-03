@@ -58,7 +58,6 @@ object SettingsGeneralScreen : SearchableSettings {
     override fun getPreferences(): List<Preference> {
         val settings = rememberAccountAppSettings()
         val scope = rememberCoroutineScope()
-        val context = LocalContext.current
 
         // TODO Refactor entirely to use a different file path selector ect like QuickNovel
         val selectFileSelector =
