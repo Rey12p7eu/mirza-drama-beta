@@ -158,6 +158,10 @@ class ProviderPreferences(preferences: PreferenceStore) {
     val hideAdultSearch = preferences.getBoolean(
         "hide_adult_search_key", true
     )
+
+    val nsfwEnabled = preferences.getBoolean(
+        "enable_nsfw_on_providers_key", false
+    )
 }
 
 enum class SoftwareDecoding {
