@@ -768,8 +768,11 @@ class CS3IPlayer : IPlayer {
 
         fun tryCreateEngine(context: Context, diskCacheSize: Long): CronetEngine? {
             val settingsManager = context.accountSettingsPreferences()
-            val dns = settingsManager.getInt(context.getString(R.string.dns_pref), 0)
-            
+            // dns_key, bukan dns_pref: dns_pref hanya judul tampilannya
+            // ("DNS over HTTPS"), sedangkan pengaturannya tersimpan di kunci dns_key.
+            // Pakai kunci yang salah membuat penjaga ini tidak pernah jalan.
+            val dns = settingsManager.getInt(context.getString(R.string.dns_key), 0)
+
             if (dns == 9) {
                 return null
             }
