@@ -24,7 +24,6 @@ import com.lagradost.cloudstream3.mvvm.launchSafe
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.ui.APIRepository
-import com.lagradost.cloudstream3.ui.APIRepository.Companion.allApi
 import com.lagradost.cloudstream3.ui.APIRepository.Companion.noneApi
 import com.lagradost.cloudstream3.ui.APIRepository.Companion.randomApi
 import com.lagradost.cloudstream3.ui.WatchType
@@ -216,7 +215,7 @@ class HomeViewModel : ViewModel() {
         //println("loaded ${api.name}")
         onGoingLoad?.cancel()
         isCurrentlyLoadingName = api.name
-        onGoingLoad = if (api == allApi) loadAllProviders() else load(api)
+        onGoingLoad = load(api)
     }
 
     data class ExpandableHomepageList(
@@ -226,12 +225,6 @@ class HomeViewModel : ViewModel() {
     )
 
     private val expandable: MutableMap<String, ExpandableHomepageList> = mutableMapOf()
-
-    // "All providers" home: which provider owns each merged list (keyed by the
-    // provider-prefixed display name), and the list's original name in that provider.
-    private var isAllProvidersMode = false
-    private val allProvidersOwners = mutableMapOf<String, MainAPI>()
-    private val allProvidersOriginalNames = mutableMapOf<String, String>()
     private val _page =
         MutableLiveData<Resource<Map<String, ExpandableHomepageList>>>(Resource.Loading())
     val page: LiveData<Resource<Map<String, ExpandableHomepageList>>> = _page
@@ -241,43 +234,6 @@ class HomeViewModel : ViewModel() {
     suspend fun expandAndReturn(name: String): ExpandableHomepageList? {
         if (lock.contains(name)) return null
         lock += name
-
-        if (isAllProvidersMode) {
-            // Each merged list belongs to one provider; expand it through that provider.
-            val owner = allProvidersOwners[name]
-            val originalName = allProvidersOriginalNames[name] ?: name
-            if (owner != null) {
-                val ownerRepo = APIRepository(owner)
-                ownerRepo.apply {
-                    waitForHomeDelay()
-
-                    expandable[name]?.let { current ->
-                        val nextPage = current.currentPage + 1
-                        val next =
-                            getMainPage(nextPage, owner.mainPage.indexOfFirst { it.name == originalName })
-                        if (next is Resource.Success) {
-                            next.value.filterNotNull().forEach { main ->
-                                main.items.forEach { newList ->
-                                    val key = "${owner.name} · ${newList.name}"
-                                    expandable[key]?.apply {
-                                        hasNext = main.hasNext
-                                        currentPage = nextPage
-                                        this.list.list += newList.list
-                                        this.list.list.distinctBy { it.url }
-                                    }
-                                }
-                            }
-                        } else {
-                            current.hasNext = false
-                        }
-                    }
-                    _page.postValue(Resource.Success(expandable))
-                }
-            }
-
-            lock -= name
-            return expandable[name]
-        }
 
         repo?.apply {
             waitForHomeDelay()
@@ -346,13 +302,7 @@ class HomeViewModel : ViewModel() {
         }
 
         val add = addItems.amap { searchResponse ->
-            if (isAllProvidersMode) {
-                // Each preview item comes from its own provider.
-                val providerApi = getApiFromNameNull(searchResponse.apiName)
-                providerApi?.let { APIRepository(it).load(searchResponse.url) }
-            } else {
-                repo?.load(searchResponse.url)
-            }
+            repo?.load(searchResponse.url)
         }.mapNotNull { if (it != null && it is Resource.Success) it.value else null }
         current.addAll(add)
         return add.size
@@ -366,107 +316,7 @@ class HomeViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Home from every installed provider at once. Each provider's lists are kept
-     * separate and prefixed with the provider name, so they can still be expanded
-     * through their own provider. NSFW-only providers are left out unless NSFW
-     * is enabled in settings (enforced by filterProviderByPreferredMedia).
-     */
-    private fun loadAllProviders(): Job = ioSafe {
-        isAllProvidersMode = true
-        allProvidersOwners.clear()
-        allProvidersOriginalNames.clear()
-        repo = null
-        isCurrentlyLoadingName = allApi.name
-        _apiName.postValue(allApi.name)
-        _randomItems.postValue(listOf())
-        _page.postValue(Resource.Loading())
-        _preview.postValue(Resource.Loading())
-        addJob?.cancel()
-
-        val providers = context?.filterProviderByPreferredMedia() ?: emptyList()
-        if (providers.isEmpty()) {
-            _page.postValue(Resource.Success(emptyMap()))
-            _preview.postValue(Resource.Failure(false, "No homepage"))
-            isCurrentlyLoadingName = null
-            return@ioSafe
-        }
-
-        val results = providers.amap { provider ->
-            provider to APIRepository(provider).getMainPage(1, null)
-        }
-
-        try {
-            expandable.clear()
-            val allLists = mutableListOf<HomePageList>()
-            results.forEach { (provider, data) ->
-                if (data is Resource.Success) {
-                    data.value.forEach { home ->
-                        home?.items?.forEach { list ->
-                            val filteredList =
-                                context?.filterHomePageListByFilmQuality(list) ?: list
-                            val displayName = "${provider.name} · ${list.name}"
-                            expandable[displayName] =
-                                ExpandableHomepageList(
-                                    filteredList.copy(
-                                        list = CopyOnWriteArrayList(
-                                            filteredList.list
-                                        )
-                                    ), 1, home.hasNext
-                                )
-                            allProvidersOwners[displayName] = provider
-                            allProvidersOriginalNames[displayName] = list.name
-                            allLists.add(filteredList)
-                        }
-                    }
-                }
-            }
-
-            previewResponses.clear()
-            previewResponsesAdded.clear()
-
-            val currentList =
-                allLists.shuffled().filter { it.list.isNotEmpty() }
-                    .flatMap { it.list }
-                    .distinctBy { it.url }.toList()
-
-            if (currentList.isNotEmpty()) {
-                val randomItems =
-                    context?.filterSearchResultByFilmQuality(currentList.shuffled())
-                        ?: currentList.shuffled()
-
-                updatePreviewResponses(
-                    previewResponses,
-                    previewResponsesAdded,
-                    randomItems,
-                    3
-                )
-
-                _randomItems.postValue(randomItems)
-                currentShuffledList = randomItems
-            }
-            if (previewResponses.isEmpty()) {
-                _preview.postValue(
-                    Resource.Failure(
-                        false,
-                        "No homepage responses"
-                    )
-                )
-            } else {
-                _preview.postValue(Resource.Success((previewResponsesAdded.size < currentShuffledList.size) to previewResponses))
-            }
-            _page.postValue(Resource.Success(expandable))
-        } catch (e: Exception) {
-            _randomItems.postValue(emptyList())
-            logError(e)
-        }
-        isCurrentlyLoadingName = null
-    }
-
     private fun load(api: MainAPI): Job = ioSafe {
-        isAllProvidersMode = false
-        allProvidersOwners.clear()
-        allProvidersOriginalNames.clear()
         repo = //if (api != null) {
             APIRepository(api)
         //} else {
@@ -671,11 +521,6 @@ class HomeViewModel : ViewModel() {
                 // just set to random
                 if (fromUI) DataStoreHelper.currentHomePage = noneApi.name
                 loadAndCancel(noneApi)
-            } else if (preferredApiName == allApi.name) {
-                if (fromUI) DataStoreHelper.currentHomePage = allApi.name
-                onGoingLoad?.cancel()
-                isCurrentlyLoadingName = allApi.name
-                onGoingLoad = loadAllProviders()
             } else if (preferredApiName == randomApi.name) {
                 // randomize the api, if none exist like if not loaded or not installed
                 // then use nothing

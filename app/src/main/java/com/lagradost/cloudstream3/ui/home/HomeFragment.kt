@@ -49,7 +49,6 @@ import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.mvvm.observeNullable
 import com.lagradost.cloudstream3.plugins.Plugin
-import com.lagradost.cloudstream3.ui.APIRepository.Companion.allApi
 import com.lagradost.cloudstream3.ui.APIRepository.Companion.noneApi
 import com.lagradost.cloudstream3.ui.APIRepository.Companion.randomApi
 import com.lagradost.cloudstream3.ui.BaseFragment
@@ -119,7 +118,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             return when (apiName) {
                 noneApi.name -> getString(R.string.none)
                 randomApi.name -> getString(R.string.home_random)
-                allApi.name -> getString(R.string.all_providers)
                 else -> apiName
             }
         }
@@ -387,7 +385,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         fun Context.selectHomepage(selectedApiName: String?, callback: (String) -> Unit) {
             val validAPIs = filterProviderByPreferredMedia().toMutableList()
 
-            validAPIs.add(0, allApi)
             validAPIs.add(0, randomApi)
             validAPIs.add(0, noneApi)
             //val builder: AlertDialog.Builder = AlertDialog.Builder(this)
@@ -515,7 +512,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     val remainingApis = sortedApis.filterNot { pinnedphashset.contains(it.name) }
 
                     currentValidApis = mutableListOf<MainAPI>().apply {
-                        addAll(validAPIs.take(3))
+                        addAll(validAPIs.take(2))
                         addAll(pinnedApis)
                         addAll(remainingApis)
                     }
@@ -531,7 +528,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 }
                 // pin provider on hold
                 listView?.setOnItemLongClickListener { _, _, i, _ ->
-                    if (currentValidApis.isNotEmpty() && i > 2) {
+                    if (currentValidApis.isNotEmpty() && i > 1) {
                         val pinnedp = DataStoreHelper.pinnedProviders.toMutableList()
                         val thisapi = currentValidApis[i].name
                         if (pinnedp.contains(thisapi)) {
@@ -548,15 +545,42 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 // Hide the NSFW type chip until NSFW is enabled in settings.
                 val chipTypes = validAPIs.flatMap { it.supportedTypes }.distinct()
                     .filter { isNsfwEnabled() || it != TvType.NSFW }
+
+                // "All providers" chip: one tap shows every installed provider.
+                // It lives only in this dialog, not in the search filter.
+                val chipsBinding = binding.tvtypesChipsScroll.tvtypesChips
+                val allProvidersChip = chipsBinding.homeSelectAllProviders
+                allProvidersChip.isVisible = true
+                var syncingAllChip = false
+                fun syncAllProvidersChip() {
+                    syncingAllChip = true
+                    allProvidersChip.isChecked =
+                        chipTypes.isNotEmpty() && chipTypes.all { preSelectedTypes.contains(it) }
+                    syncingAllChip = false
+                }
+                allProvidersChip.setOnCheckedChangeListener { _, isChecked ->
+                    if (syncingAllChip) return@setOnCheckedChangeListener
+                    if (isChecked) {
+                        preSelectedTypes.clear()
+                        preSelectedTypes.addAll(chipTypes)
+                    } else {
+                        preSelectedTypes.clear()
+                    }
+                    updateChips(chipsBinding, preSelectedTypes)
+                    updateList()
+                }
+
                 bindChips(
-                    binding.tvtypesChipsScroll.tvtypesChips,
+                    chipsBinding,
                     preSelectedTypes,
                     chipTypes
                 ) { list ->
                     preSelectedTypes.clear()
                     preSelectedTypes.addAll(list)
+                    syncAllProvidersChip()
                     updateList()
                 }
+                syncAllProvidersChip()
                 updateList()
             }
         }
