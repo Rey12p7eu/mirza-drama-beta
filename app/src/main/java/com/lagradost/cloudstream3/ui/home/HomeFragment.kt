@@ -413,6 +413,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 val preSelectedTypes = DataStoreHelper.homePreference.toMutableList()
                 // NSFW stays out of the type filter until NSFW is enabled in settings.
                 if (!isNsfwEnabled()) preSelectedTypes.remove(TvType.NSFW)
+                // "All providers" stands on its own: when on, the list shows every
+                // installed provider, without involving the genre chips.
+                var showAllProviders = false
 
                 binding.cancelBtt.setOnClickListener {
                     dialog.dismissSafe()
@@ -490,6 +493,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                         .filter {
                             val isPinned = pinnedphashset.contains(it.name)
 
+                            // "All providers" stands on its own: every installed
+                            // provider, without involving the genre chips.
+                            if (showAllProviders) return@filter it.hasMainPage
+
                             // Hide pinned NSFW when NSFW not selected. NSFW is distracting when not chosen.
                             if (isPinned && !preSelectedTypes.contains(TvType.NSFW)) {
                                 if (it.supportedTypes.all { type -> type == TvType.NSFW }) return@filter false
@@ -546,27 +553,15 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 val chipTypes = validAPIs.flatMap { it.supportedTypes }.distinct()
                     .filter { isNsfwEnabled() || it != TvType.NSFW }
 
-                // "All providers" chip: one tap shows every installed provider.
+                // "All providers" chip: a standalone toggle. When on, the list
+                // shows every installed provider on its own; it does not select
+                // or clear the genre chips, and they do not affect it.
                 // It lives only in this dialog, not in the search filter.
                 val chipsBinding = binding.tvtypesChipsScroll.tvtypesChips
                 val allProvidersChip = chipsBinding.homeSelectAllProviders
                 allProvidersChip.isVisible = true
-                var syncingAllChip = false
-                fun syncAllProvidersChip() {
-                    syncingAllChip = true
-                    allProvidersChip.isChecked =
-                        chipTypes.isNotEmpty() && chipTypes.all { preSelectedTypes.contains(it) }
-                    syncingAllChip = false
-                }
                 allProvidersChip.setOnCheckedChangeListener { _, isChecked ->
-                    if (syncingAllChip) return@setOnCheckedChangeListener
-                    if (isChecked) {
-                        preSelectedTypes.clear()
-                        preSelectedTypes.addAll(chipTypes)
-                    } else {
-                        preSelectedTypes.clear()
-                    }
-                    updateChips(chipsBinding, preSelectedTypes)
+                    showAllProviders = isChecked
                     updateList()
                 }
 
@@ -577,10 +572,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 ) { list ->
                     preSelectedTypes.clear()
                     preSelectedTypes.addAll(list)
-                    syncAllProvidersChip()
                     updateList()
                 }
-                syncAllProvidersChip()
                 updateList()
             }
         }
