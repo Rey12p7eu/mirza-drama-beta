@@ -445,6 +445,12 @@ object AppContextUtils {
         )
     }
 
+    /** True when the user enabled NSFW content in settings ("Enable NSFW on supported Extensions"). */
+    fun Context.isNsfwEnabled(): Boolean {
+        return PreferenceManager.getDefaultSharedPreferences(this)
+            .getBoolean(getString(R.string.enable_nsfw_on_providers_key), false)
+    }
+
     fun Context.filterProviderByPreferredMedia(hasHomePageIsRequired: Boolean = true): List<MainAPI> {
         // We are getting the weirdest crash ever done:
         // java.lang.ClassCastException: com.lagradost.cloudstream3.TvType cannot be cast to com.lagradost.cloudstream3.TvType
@@ -469,8 +475,12 @@ object AppContextUtils {
         } ?: default
         val langs = this.getApiProviderLangSettings()
         val hasUniversal = langs.contains(AllLanguagesName)
+        val nsfwEnabled = isNsfwEnabled()
         val allApis =
             apis.filter { api -> (hasUniversal || langs.contains(api.lang)) && (api.hasMainPage || !hasHomePageIsRequired) }
+                // NSFW-only providers stay deactivated until NSFW is enabled in settings,
+                // even when the extension is installed.
+                .filter { api -> nsfwEnabled || api.supportedTypes.any { it != TvType.NSFW } }
         return if (currentPrefMedia.isEmpty()) {
             allApis
         } else {

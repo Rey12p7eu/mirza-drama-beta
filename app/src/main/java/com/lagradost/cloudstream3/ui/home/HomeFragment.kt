@@ -49,6 +49,7 @@ import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.mvvm.observeNullable
 import com.lagradost.cloudstream3.plugins.Plugin
+import com.lagradost.cloudstream3.ui.APIRepository.Companion.allApi
 import com.lagradost.cloudstream3.ui.APIRepository.Companion.noneApi
 import com.lagradost.cloudstream3.ui.APIRepository.Companion.randomApi
 import com.lagradost.cloudstream3.ui.BaseFragment
@@ -65,6 +66,7 @@ import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLandscape
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferredMedia
+import com.lagradost.cloudstream3.utils.AppContextUtils.isNsfwEnabled
 import com.lagradost.cloudstream3.utils.AppContextUtils.getApiProviderLangSettings
 import com.lagradost.cloudstream3.utils.AppContextUtils.isNetworkAvailable
 import com.lagradost.cloudstream3.utils.AppContextUtils.isRecyclerScrollable
@@ -117,6 +119,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             return when (apiName) {
                 noneApi.name -> getString(R.string.none)
                 randomApi.name -> getString(R.string.home_random)
+                allApi.name -> getString(R.string.all_providers)
                 else -> apiName
             }
         }
@@ -384,6 +387,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         fun Context.selectHomepage(selectedApiName: String?, callback: (String) -> Unit) {
             val validAPIs = filterProviderByPreferredMedia().toMutableList()
 
+            validAPIs.add(0, allApi)
             validAPIs.add(0, randomApi)
             validAPIs.add(0, noneApi)
             //val builder: AlertDialog.Builder = AlertDialog.Builder(this)
@@ -410,6 +414,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
 
                 var currentValidApis: MutableList<MainAPI> = mutableListOf()
                 val preSelectedTypes = DataStoreHelper.homePreference.toMutableList()
+                // NSFW stays out of the type filter until NSFW is enabled in settings.
+                if (!isNsfwEnabled()) preSelectedTypes.remove(TvType.NSFW)
 
                 binding.cancelBtt.setOnClickListener {
                     dialog.dismissSafe()
@@ -509,7 +515,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     val remainingApis = sortedApis.filterNot { pinnedphashset.contains(it.name) }
 
                     currentValidApis = mutableListOf<MainAPI>().apply {
-                        addAll(validAPIs.take(2))
+                        addAll(validAPIs.take(3))
                         addAll(pinnedApis)
                         addAll(remainingApis)
                     }
@@ -525,7 +531,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 }
                 // pin provider on hold
                 listView?.setOnItemLongClickListener { _, _, i, _ ->
-                    if (currentValidApis.isNotEmpty() && i > 1) {
+                    if (currentValidApis.isNotEmpty() && i > 2) {
                         val pinnedp = DataStoreHelper.pinnedProviders.toMutableList()
                         val thisapi = currentValidApis[i].name
                         if (pinnedp.contains(thisapi)) {
@@ -539,10 +545,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     true
                 }
 
+                // Hide the NSFW type chip until NSFW is enabled in settings.
+                val chipTypes = validAPIs.flatMap { it.supportedTypes }.distinct()
+                    .filter { isNsfwEnabled() || it != TvType.NSFW }
                 bindChips(
                     binding.tvtypesChipsScroll.tvtypesChips,
                     preSelectedTypes,
-                    validAPIs.flatMap { it.supportedTypes }.distinct()
+                    chipTypes
                 ) { list ->
                     preSelectedTypes.clear()
                     preSelectedTypes.addAll(list)

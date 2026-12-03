@@ -45,6 +45,13 @@ class APIRepository(val api: MainAPI) {
             override var lang = ""
         }
 
+        val allApi = object : MainAPI() {
+            override var name = "All providers"
+            override val supportedTypes = emptySet<TvType>()
+            override var lang = ""
+            override val hasMainPage = true
+        }
+
         fun isInvalidData(data: String): Boolean {
             return data.isEmpty() || data == "[]" || data == "about:blank"
         }

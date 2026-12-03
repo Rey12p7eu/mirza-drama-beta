@@ -262,6 +262,7 @@
     <string name="extensions_deleted">%1$d extensions deleted</string>
     <string name="hide_adult_search">Hide adult content in search</string>
     <string name="hide_adult_search_summary">Hide search results with adult keywords or video codes</string>
+    <string name="all_providers">All providers</string>
     <string name="resume">Resume</string>
     <string name="go_back_30">-30</string>
     <string name="go_forward_30">+30</string>
