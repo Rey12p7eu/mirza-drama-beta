@@ -26,6 +26,19 @@
         <item>Canadian Shield</item>
         <item>Tiar</item>
         <item>Custom</item>
+        <item>AdGuard DNS</item>
+        <item>Censurfridns Anycast</item>
+        <item>Censurfridns Unicast</item>
+        <item>ControlD Hagezi Pro</item>
+        <item>ControlD p2</item>
+        <item>Mullvad</item>
+        <item>Mullvad Adblock</item>
+        <item>Mullvad Base</item>
+        <item>Mullvad Extended</item>
+        <item>Mullvad Family</item>
+        <item>Mullvad All</item>
+        <item>Zfysora</item>
+        <item>AntiIklan</item>
     </array>
     <array name="dns_pref_values">
         <item>0</item>
@@ -39,6 +52,19 @@
         <item>8</item>
         <item>9</item>
         <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+        <item>16</item>
+        <item>17</item>
+        <item>18</item>
+        <item>19</item>
+        <item>20</item>
+        <item>21</item>
+        <item>22</item>
+        <item>23</item>
     </array>
 
     <array name="apk_installer_pref">

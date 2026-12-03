@@ -170,3 +170,108 @@ fun OkHttpClient.Builder.addCanadianShieldDns() = (
                 "149.112.122.10",
             )
         ))
+
+fun OkHttpClient.Builder.addAdGuardDnsCom() = (
+        addGenericDns(
+            "https://dns.adguard-dns.com/dns-query",
+            listOf(
+                "94.140.14.14",
+                "94.140.15.15",
+            )
+        ))
+
+fun OkHttpClient.Builder.addCensurfridnsAnycastDns() = (
+        addGenericDns(
+            "https://anycast.censurfridns.dk/dns-query",
+            listOf(
+                "91.239.100.100",
+            )
+        ))
+
+fun OkHttpClient.Builder.addCensurfridnsUnicastDns() = (
+        addGenericDns(
+            "https://unicast.censurfridns.dk/dns-query",
+            listOf(
+                "89.233.43.71",
+            )
+        ))
+
+fun OkHttpClient.Builder.addControlDHageziProDns() = (
+        addGenericDns(
+            "https://x-hagezi-pro.freedns.controld.com/dns-query",
+            listOf(
+                "76.76.2.11",
+            )
+        ))
+
+fun OkHttpClient.Builder.addControlDP2Dns() = (
+        addGenericDns(
+            "https://p2.freedns.controld.com/dns-query",
+            listOf(
+                "76.76.2.11",
+            )
+        ))
+
+fun OkHttpClient.Builder.addMullvadDns() = (
+        addGenericDns(
+            "https://dns.mullvad.net/dns-query",
+            listOf(
+                "194.242.2.2",
+            )
+        ))
+
+fun OkHttpClient.Builder.addMullvadAdblockDns() = (
+        addGenericDns(
+            "https://adblock.dns.mullvad.net/dns-query",
+            listOf(
+                "194.242.2.3",
+            )
+        ))
+
+fun OkHttpClient.Builder.addMullvadBaseDns() = (
+        addGenericDns(
+            "https://base.dns.mullvad.net/dns-query",
+            listOf(
+                "194.242.2.4",
+            )
+        ))
+
+fun OkHttpClient.Builder.addMullvadExtendedDns() = (
+        addGenericDns(
+            "https://extended.dns.mullvad.net/dns-query",
+            listOf(
+                "194.242.2.5",
+            )
+        ))
+
+fun OkHttpClient.Builder.addMullvadFamilyDns() = (
+        addGenericDns(
+            "https://family.dns.mullvad.net/dns-query",
+            listOf(
+                "194.242.2.6",
+            )
+        ))
+
+fun OkHttpClient.Builder.addMullvadAllDns() = (
+        addGenericDns(
+            "https://all.dns.mullvad.net/dns-query",
+            listOf(
+                "194.242.2.9",
+            )
+        ))
+
+fun OkHttpClient.Builder.addZfysoraDns() = (
+        addGenericDns(
+            "https://dns.zfysora.com/dns-query",
+            listOf(
+                "43.133.141.206",
+            )
+        ))
+
+fun OkHttpClient.Builder.addAntiIklanDns() = (
+        addGenericDns(
+            "https://nama.antiiklan.netaver.my.id/dns-query",
+            listOf(
+                "3.107.222.56",
+            )
+        ))
