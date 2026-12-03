@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lagradost.cloudstream3.InternalAPI
+import com.lagradost.cloudstream3.PROVIDER_STATUS_DOWN
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.utils.Levenshtein
 import com.lagradost.cloudstream4.AppSettings
@@ -432,6 +433,7 @@ sealed class ExtensionsAction {
     data class DeletePluginsInRepository(val uuid: Uuid) : ExtensionsAction()
     data class DeletePlugin(val uuid: Uuid) : ExtensionsAction()
     data class DownloadPlugin(val uuid: Uuid) : ExtensionsAction()
+    data class DownloadAllPluginsInRepository(val uuid: Uuid) : ExtensionsAction()
 
     //data class DownloadRepository(val repository: RepositoryInfo) : ExtensionsAction()
     data class DownloadRepositoryWithDialog(val url: String) : ExtensionsAction()
@@ -634,6 +636,12 @@ class ExtensionsViewModel2(
                     downloadDispatcher.launch(plugin.uuid) {
                         downloadPlugin(plugin)
                     }
+                }
+            }
+
+            is ExtensionsAction.DownloadAllPluginsInRepository -> {
+                viewModelScope.launch {
+                    downloadAllPluginsInRepository(action.uuid)
                 }
             }
 
@@ -861,6 +869,77 @@ class ExtensionsViewModel2(
             }
         }
     }
+
+    /**
+     * Downloads every not-yet-installed plugin in one repository.
+     * Plugins with no download source or marked down by their author are skipped.
+     * Progress is reported through the same dialog as updating all plugins.
+     */
+    private suspend fun downloadAllPluginsInRepository(repositoryUuid: Uuid) =
+        updatePluginsDispatcher.launch {
+            val plugins = state.value.plugins.data.values.filter {
+                it.repository == repositoryUuid &&
+                    it.downloadLocation == null &&
+                    it.source != null &&
+                    it.info.status != PROVIDER_STATUS_DOWN
+            }
+            val updateMutex = Mutex()
+            var failed = 0
+            var downloaded = 0
+            val total = plugins.size
+
+            updateState {
+                copy(
+                    updateAllPluginsDialog = PluginsUpdatingDialog(
+                        total = total,
+                        failed = 0,
+                        downloaded = 0
+                    )
+                )
+            }
+
+            for (plugin in plugins) {
+                downloadDispatcher.launch(plugin.uuid) {
+                    val isSuccess = downloadPlugin(plugin)
+                    if (!isActive) {
+                        return@launch
+                    }
+
+                    updateMutex.withLock {
+                        if (isSuccess) {
+                            downloaded += 1
+                        } else {
+                            failed += 1
+                        }
+                        updateState {
+                            copy(
+                                updateAllPluginsDialog = PluginsUpdatingDialog(
+                                    total = total,
+                                    failed = failed,
+                                    downloaded = downloaded
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (!isActive) {
+                return@launch
+            }
+
+            updateMutex.withLock {
+                updateState {
+                    copy(
+                        updateAllPluginsDialog = PluginsUpdatingDialog(
+                            total = total,
+                            failed = failed,
+                            downloaded = downloaded
+                        )
+                    )
+                }
+            }
+        }
 
     private suspend fun updateAllPlugins() = updatePluginsDispatcher.launch {
         val plugins = state.value.plugins.data.values.filter { it.downloadLocation != null }

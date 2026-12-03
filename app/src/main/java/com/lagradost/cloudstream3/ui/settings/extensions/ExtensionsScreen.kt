@@ -487,9 +487,21 @@ object ExtensionsScreen : Screen {
 
         var languageDialog by remember { mutableStateOf(false) }
         var deleteDialog by remember { mutableStateOf(false) }
+        var installAllDialog by remember { mutableStateOf(false) }
         val derivedRepositoryState = state.derivedRepositoryState
 
         val activeRepository = state.pluginFilter.repository
+        if (state.searchPlugins && activeRepository != null && derivedRepositoryState.notDownloaded > 0) {
+            WhiteIconButton(onClick = {
+                installAllDialog = true
+            }) {
+                Icon(
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    painter = painterResource(R.drawable.baseline_downloading_24),
+                    contentDescription = stringResource(R.string.install_all_extensions)
+                )
+            }
+        }
         if (state.searchPlugins && activeRepository != null && derivedRepositoryState.notDownloaded != derivedRepositoryState.total) {
             WhiteIconButton(onClick = {
                 deleteDialog = true
@@ -528,6 +540,26 @@ object ExtensionsScreen : Screen {
                     deleteDialog = false
                 },
                 confirmText = stringResource(R.string.delete),
+                dismissText = stringResource(R.string.cancel),
+            )
+        }
+
+        if (installAllDialog && activeRepository != null) {
+            ActionDialog(
+                title = stringResource(R.string.install_all_extensions),
+                text = stringResource(
+                    R.string.install_all_extensions_confirm,
+                    derivedRepositoryState.notDownloaded
+                ),
+                icon = painterResource(R.drawable.baseline_downloading_24),
+                dismiss = {
+                    installAllDialog = false
+                },
+                confirm = {
+                    onAction(ExtensionsAction.DownloadAllPluginsInRepository(activeRepository))
+                    installAllDialog = false
+                },
+                confirmText = stringResource(R.string.install),
                 dismissText = stringResource(R.string.cancel),
             )
         }
