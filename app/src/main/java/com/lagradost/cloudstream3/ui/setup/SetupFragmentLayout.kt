@@ -5,13 +5,13 @@ import android.widget.AbsListView
 import android.widget.ArrayAdapter
 import androidx.core.content.edit
 import androidx.navigation.fragment.findNavController
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.databinding.FragmentSetupLayoutBinding
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.ui.BaseFragment
 import com.lagradost.cloudstream3.utils.UIHelper.fixSystemBarsPadding
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 class SetupFragmentLayout : BaseFragment<FragmentSetupLayoutBinding>(
     BaseFragment.BindingCreator.Inflate(FragmentSetupLayoutBinding::inflate)
@@ -25,7 +25,7 @@ class SetupFragmentLayout : BaseFragment<FragmentSetupLayoutBinding>(
         safe {
             val ctx = context ?: return@safe
 
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+            val settingsManager = ctx.accountSettingsPreferences()
 
             val prefNames = resources.getStringArray(R.array.app_layout)
             val prefValues = resources.getIntArray(R.array.app_layout_values)

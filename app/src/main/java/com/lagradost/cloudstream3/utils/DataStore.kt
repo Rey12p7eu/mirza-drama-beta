@@ -3,7 +3,6 @@ package com.lagradost.cloudstream3.utils
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKeyClass
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKey
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKeyClass
@@ -120,7 +119,7 @@ object DataStore {
     }
 
     fun Context.getDefaultSharedPrefs(): SharedPreferences {
-        return PreferenceManager.getDefaultSharedPreferences(this)
+        return this.accountSettingsPreferences()
     }
 
     fun Context.getKeys(folder: String): List<String> {

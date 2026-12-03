@@ -22,7 +22,6 @@ import androidx.media3.extractor.text.ttml.TtmlParser
 import androidx.media3.extractor.text.tx3g.Tx3gParser
 import androidx.media3.extractor.text.webvtt.Mp4WebvttParser
 import androidx.media3.extractor.text.webvtt.WebvttParser
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.ui.subtitles.SaveCaptionStyle
@@ -30,6 +29,7 @@ import com.lagradost.cloudstream3.ui.subtitles.SubtitlesFragment
 import org.mozilla.universalchardet.UniversalDetector
 import java.lang.ref.WeakReference
 import java.nio.charset.Charset
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 /**
  * @param fallbackFormat used to create a decoder based on mimetype if the subtitle string is not
@@ -39,7 +39,7 @@ import java.nio.charset.Charset
 class CustomDecoder(private val fallbackFormat: Format?) : SubtitleParser {
     companion object {
         fun updateForcedEncoding(context: Context) {
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(context)
+            val settingsManager = context.accountSettingsPreferences()
             val value = settingsManager.getString(
                 context.getString(R.string.subtitles_encoding_key),
                 null

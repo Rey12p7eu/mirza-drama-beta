@@ -16,10 +16,12 @@ expect fun rememberAppSettings(): AppSettings
  * App settings for every setting we have, that way we can just inject AppSettings into a viewmodel,
  * or similar.
  *
- * We use an internal constructor to force the user to construct it using the plantform specific
- * initalizer
+ * The constructor is public so the app module can build an AppSettings backed by a
+ * per-account PreferenceStore (see accountSettingsPreferences), which is how settings
+ * differ per account. The platform specific initializer in DevicePreferenceStore.android.kt
+ * still builds the default (single-account) variant.
  * */
-class AppSettings internal constructor(
+class AppSettings constructor(
     preferences: PreferenceStore,
     // Todo add database key-value interface here, possibly using the same PreferenceStore interface
 ) {

@@ -11,7 +11,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.content.edit
-import androidx.preference.PreferenceManager
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.BuildConfig
 import com.lagradost.cloudstream3.CommonActivity.showToast
@@ -250,7 +249,7 @@ object InAppUpdater {
     suspend fun Activity.runAutoUpdate(
         checkAutoUpdate: Boolean = true, installPrerelease: Boolean = false
     ): Boolean {
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        val settingsManager = this.accountSettingsPreferences()
         val autoUpdateEnabled =
             settingsManager.getBoolean(getString(R.string.auto_update_key), true)
         if (checkAutoUpdate && !autoUpdateEnabled) {

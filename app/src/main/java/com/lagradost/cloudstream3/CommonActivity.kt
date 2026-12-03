@@ -28,7 +28,6 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.core.view.isNotEmpty
-import androidx.preference.PreferenceManager
 import com.google.android.gms.cast.framework.CastSession
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.navigationrail.NavigationRailView
@@ -64,6 +63,7 @@ import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 import org.schabi.newpipe.extractor.NewPipe
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 enum class FocusDirection {
     Start,
@@ -238,7 +238,7 @@ object CommonActivity {
     }
 
     fun Context.updateLocale() {
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        val settingsManager = this.accountSettingsPreferences()
         val localeCode = settingsManager.getString(getString(R.string.locale_key), null)
         setLocale(this, localeCode)
     }
@@ -324,7 +324,7 @@ object CommonActivity {
     }
 
     fun updateTheme(act: Activity) {
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(act)
+        val settingsManager = act.accountSettingsPreferences()
         if (settingsManager
                 .getString(act.getString(R.string.app_theme_key), "AmoledLight") == "System"
             && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
@@ -348,7 +348,7 @@ object CommonActivity {
 
     fun loadThemes(act: Activity?) {
         if (act == null) return
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(act)
+        val settingsManager = act.accountSettingsPreferences()
 
         val currentTheme =
             when (settingsManager.getString(act.getString(R.string.app_theme_key), "AmoledLight")) {

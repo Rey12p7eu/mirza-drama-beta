@@ -15,7 +15,6 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.getString
 import androidx.fragment.app.FragmentActivity
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.R
 
@@ -181,7 +180,7 @@ object BiometricAuthenticator {
 
     fun isAuthEnabled(ctx: Context):Boolean {
         return ctx.let {
-            PreferenceManager.getDefaultSharedPreferences(ctx)
+            ctx.accountSettingsPreferences()
                 .getBoolean(getString(ctx, R.string.biometric_key), false)
         }
     }

@@ -107,6 +107,7 @@ import com.lagradost.cloudstream3.utils.txt
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentLinkedDeque
 import kotlin.math.roundToInt
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
     BindingCreator.Inflate(FragmentResultSwipeBinding::inflate)
@@ -992,7 +993,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     resultDataHolder.isGone = d.comingSoon
 
                     val prefs =
-                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(root.context)
+                        root.context.accountSettingsPreferences()
                     val showCast = prefs.getBoolean(
                         root.context.getString(R.string.show_cast_in_details_key),
                         true

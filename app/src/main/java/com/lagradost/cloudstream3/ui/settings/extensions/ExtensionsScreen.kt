@@ -133,7 +133,7 @@ import com.lagradost.cloudstream4.compose.rounded
 import com.lagradost.cloudstream4.generated.resources.Res
 import com.lagradost.cloudstream4.generated.resources.no_results_found
 import com.lagradost.cloudstream4.getPlainText
-import com.lagradost.cloudstream4.rememberAppSettings
+import com.lagradost.cloudstream3.utils.rememberAccountAppSettings
 import com.lagradost.cloudstream4.setPlainText
 import com.lagradost.cloudstream4.state.LogLevel
 import com.lagradost.cloudstream4.state.ObserveEffect
@@ -263,7 +263,7 @@ object ExtensionsScreen : Screen {
             )
             return
         }
-        val settings = rememberAppSettings()
+        val settings = rememberAccountAppSettings()
         val viewModel =
             viewModel<ExtensionsViewModel2> {
                 ExtensionsViewModel2(

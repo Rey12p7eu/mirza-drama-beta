@@ -3,7 +3,6 @@ package com.lagradost.cloudstream3.utils.downloader
 import android.content.Context
 import android.net.Uri
 import androidx.core.net.toUri
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.getFolderPrefix
@@ -59,7 +58,7 @@ object DownloadFileManagement {
      * UniFile.filePath is not sufficient for storage.
      * */
     internal fun Context.getBasePath(): Pair<SafeFile?, String?> {
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        val settingsManager = this.accountSettingsPreferences()
         val basePathSetting = settingsManager.getString(getString(R.string.download_path_key), null)
         return basePathToFile(this, basePathSetting) to basePathSetting
     }

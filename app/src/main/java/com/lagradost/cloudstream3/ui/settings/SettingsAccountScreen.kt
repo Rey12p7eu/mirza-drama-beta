@@ -36,10 +36,11 @@ import com.lagradost.cloudstream3.utils.SingleSelectionHelper.showBottomDialogTe
 import com.lagradost.cloudstream4.AppSettings
 import com.lagradost.cloudstream4.compose.PHONE
 import com.lagradost.cloudstream4.compose.isLayout
-import com.lagradost.cloudstream4.rememberAppSettings
+import com.lagradost.cloudstream3.utils.rememberAccountAppSettings
 import com.mihon.presentation.settings.Preference
 import com.mihon.presentation.settings.SearchableSettings
 import kotlinx.collections.immutable.persistentListOf
+import com.lagradost.cloudstream3.utils.accountAppSettings
 
 object SettingsAccountScreen : SearchableSettings, BiometricAuthenticator.BiometricCallback {
     val syncApis = persistentListOf(
@@ -52,7 +53,7 @@ object SettingsAccountScreen : SearchableSettings, BiometricAuthenticator.Biomet
         PlainAuthRepo(animeSkipApi),
     )
     private fun updateAuthPreference(context: Context, enabled: Boolean) {
-        val settings = AppSettings(context)
+        val settings = accountAppSettings(context)
         settings.security.biometrics.set(enabled)
     }
 
@@ -81,7 +82,7 @@ object SettingsAccountScreen : SearchableSettings, BiometricAuthenticator.Biomet
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val settings = rememberAppSettings()
+        val settings = rememberAccountAppSettings()
         val activity = LocalActivity.current
         val context = LocalContext.current
         val hasSecurity = remember(context) {

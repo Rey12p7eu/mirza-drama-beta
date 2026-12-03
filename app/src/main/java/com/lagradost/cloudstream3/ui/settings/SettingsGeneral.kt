@@ -10,7 +10,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.core.os.ConfigurationCompat
 import androidx.fragment.app.Fragment
-import androidx.preference.PreferenceManager
 import com.fasterxml.jackson.annotation.JsonAlias
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.APIHolder.allProviders
@@ -57,6 +56,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNames
 import java.util.Locale
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 // Change local language settings in the app.
 fun getCurrentLocale(context: Context): String {
@@ -174,7 +174,7 @@ class SettingsGeneral : BasePreferenceFragmentCompat() {
 
             val context = context ?: CloudStreamApp.context ?: return
             val visual = path ?: uri.toString()
-            PreferenceManager.getDefaultSharedPreferences(context).edit {
+            context.accountSettingsPreferences().edit {
                 putString(getString(R.string.download_path_key), uri.toString())
                 putString(context.getString(R.string.download_path_key_visual), visual)
             }
@@ -278,7 +278,7 @@ class SettingsGeneral : BasePreferenceFragmentCompat() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         hideKeyboard()
         setPreferencesFromResource(R.xml.settings_general, rootKey)
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        val settingsManager = requireContext().accountSettingsPreferences()
 
 
         getPref(R.string.locale_key)?.setOnPreferenceClickListener { pref ->

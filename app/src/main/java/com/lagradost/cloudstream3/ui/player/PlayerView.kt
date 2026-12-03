@@ -42,7 +42,6 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.DefaultTimeBar
 import androidx.media3.ui.SubtitleView
 import androidx.media3.ui.TimeBar
-import androidx.preference.PreferenceManager
 import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.github.rubensousa.previewseekbar.PreviewBar
@@ -71,6 +70,7 @@ import com.lagradost.cloudstream3.utils.UIHelper.showSystemUI
 import com.lagradost.cloudstream3.utils.UserPreferenceDelegate
 import com.lagradost.cloudstream3.utils.videoskip.VideoSkipStamp
 import java.net.SocketTimeoutException
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 /**
  * Shared player view - manages ExoPlayer setup, view binding, lifecycle, and event
@@ -364,7 +364,7 @@ class PlayerView @JvmOverloads constructor(
 
             // Read seek time and rotation settings.
             try {
-                val sm = PreferenceManager.getDefaultSharedPreferences(context)
+                val sm = context.accountSettingsPreferences()
                 seekTime = sm.getInt(context.getString(R.string.double_tap_seek_time_key), 10)
                     .toLong() * 1000L
                 autoPlayerRotateEnabled = sm.getBoolean(
@@ -398,7 +398,7 @@ class PlayerView @JvmOverloads constructor(
 
             try {
                 val ctx = context
-                val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+                val settingsManager = ctx.accountSettingsPreferences()
                 val cs3 = player as? CS3IPlayer ?: return
                 cs3.cacheSize =
                     settingsManager.getInt(context.getString(R.string.video_buffer_size_key), 0) * 1024L * 1024L
@@ -811,7 +811,7 @@ class PlayerView @JvmOverloads constructor(
             is VideoEndedEvent -> {
                 // Only play next episode if autoplay is on (default).
                 val ctx = context
-                if (PreferenceManager.getDefaultSharedPreferences(ctx)
+                if (ctx.accountSettingsPreferences()
                         ?.getBoolean(ctx.getString(R.string.autoplay_next_key), true) == true
                 ) {
                     player.handleEvent(CSPlayerEvent.NextEpisode, source = PlayerEventSource.Player)

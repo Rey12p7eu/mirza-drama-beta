@@ -30,6 +30,7 @@ import com.lagradost.cloudstream4.compose.CloudStreamThemeAppSettings
 import com.lagradost.cloudstream4.state.SearchableData
 import com.lagradost.cloudstream4.state.sortByInt
 import kotlinx.collections.immutable.persistentMapOf
+import com.lagradost.cloudstream3.utils.accountAppSettings
 
 class AccountSelectActivity2 : FragmentActivity(), BiometricCallback {
     companion object {
@@ -92,7 +93,7 @@ class AccountSelectActivity2 : FragmentActivity(), BiometricCallback {
             )
         )
 
-        val settings = AppSettings(this)
+        val settings = accountAppSettings(this)
         val skipAccountSelection = settings.security.skipAccountSelection.get()
 
         /** Don't show account selection if there is only one account that exists */

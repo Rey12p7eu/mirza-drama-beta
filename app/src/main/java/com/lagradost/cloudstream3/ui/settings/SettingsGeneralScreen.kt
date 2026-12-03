@@ -37,7 +37,7 @@ import com.lagradost.cloudstream4.AppSettings
 import com.lagradost.cloudstream4.compose.ActionDialog
 import com.lagradost.cloudstream4.compose.PHONE
 import com.lagradost.cloudstream4.compose.isLayout
-import com.lagradost.cloudstream4.rememberAppSettings
+import com.lagradost.cloudstream3.utils.rememberAccountAppSettings
 import com.lagradost.cloudstream4.theme.CloudStreamPreviewTheme
 import com.lagradost.safefile.SafeFile
 import com.mihon.presentation.settings.Preference
@@ -45,6 +45,7 @@ import com.mihon.presentation.settings.SearchableSettings
 import com.mihon.presentation.settings.collectAsState
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentMap
+import com.lagradost.cloudstream3.utils.accountAppSettings
 
 object SettingsGeneralScreen : SearchableSettings {
     @Composable
@@ -52,7 +53,7 @@ object SettingsGeneralScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val settings = rememberAppSettings()
+        val settings = rememberAccountAppSettings()
 
         // TODO Refactor entirely to use a different file path selector ect like QuickNovel
         val selectFileSelector =
@@ -62,7 +63,7 @@ object SettingsGeneralScreen : SearchableSettings {
                 val context = CloudStreamApp.context ?: return@rememberLauncherForActivityResult
 
                 try {
-                    val settings = AppSettings(context)
+                    val settings = accountAppSettings(context)
                     // RW perms for the path
                     val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
                             Intent.FLAG_GRANT_WRITE_URI_PERMISSION

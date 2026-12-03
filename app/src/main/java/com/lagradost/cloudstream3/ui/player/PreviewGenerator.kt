@@ -8,7 +8,6 @@ import android.os.Build
 import android.util.Log
 import androidx.annotation.WorkerThread
 import androidx.core.graphics.scale
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.mvvm.logError
@@ -27,6 +26,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.absoluteValue
 import kotlin.math.ceil
 import kotlin.math.log2
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 const val MAX_LOD = 6
 const val MIN_LOD = 3
@@ -66,7 +66,7 @@ interface IPreviewGenerator {
     companion object {
         fun new(): IPreviewGenerator {
             val userDisabled = CloudStreamApp.context?.let { ctx ->
-                PreferenceManager.getDefaultSharedPreferences(ctx)?.getBoolean(
+                ctx.accountSettingsPreferences()?.getBoolean(
                     ctx.getString(R.string.preview_seekbar_key), true
                 ) == false
             } ?: false

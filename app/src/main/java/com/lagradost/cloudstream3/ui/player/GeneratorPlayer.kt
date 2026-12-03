@@ -43,7 +43,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerNotificationManager
 import androidx.media3.ui.PlayerNotificationManager.EXTRA_INSTANCE_ID
 import androidx.media3.ui.PlayerNotificationManager.MediaDescriptionAdapter
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
@@ -141,6 +140,7 @@ import java.util.Calendar
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 @OptIn(UnstableApi::class)
 class GeneratorPlayer : FullScreenPlayer() {
@@ -1334,7 +1334,7 @@ class GeneratorPlayer : FullScreenPlayer() {
                 }
 
                 binding.subtitlesEncodingFormat.apply {
-                    val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+                    val settingsManager = ctx.accountSettingsPreferences()
 
                     val prefNames = ctx.resources.getStringArray(R.array.subtitles_encoding_list)
                     val prefValues = ctx.resources.getStringArray(R.array.subtitles_encoding_values)
@@ -1347,7 +1347,7 @@ class GeneratorPlayer : FullScreenPlayer() {
                 }
 
                 binding.subtitlesEncodingFormat.setOnClickListener {
-                    val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+                    val settingsManager = ctx.accountSettingsPreferences()
 
                     val prefNames = ctx.resources.getStringArray(R.array.subtitles_encoding_list)
                     val prefValues = ctx.resources.getStringArray(R.array.subtitles_encoding_values)
@@ -1732,7 +1732,7 @@ class GeneratorPlayer : FullScreenPlayer() {
         if (!hasRequestedStamps) {
             hasRequestedStamps = true
             val fetchStamps = context?.let { ctx ->
-                val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+                val settingsManager = ctx.accountSettingsPreferences()
                 settingsManager.getBoolean(
                     ctx.getString(R.string.enable_skip_op_from_database),
                     true
@@ -1759,7 +1759,7 @@ class GeneratorPlayer : FullScreenPlayer() {
                         ?: -1) < meta.episode
                 ) {
                     context?.let { ctx ->
-                        val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+                        val settingsManager = ctx.accountSettingsPreferences()
                         if (settingsManager.getBoolean(
                                 ctx.getString(R.string.episode_sync_enabled_key), true
                             )
@@ -2001,7 +2001,7 @@ class GeneratorPlayer : FullScreenPlayer() {
         val audioTrack = tracks.currentAudioTrack
 
         val ctx = context ?: return
-        val prefs = PreferenceManager.getDefaultSharedPreferences(ctx)
+        val prefs = ctx.accountSettingsPreferences()
         showMediaInfo = prefs.getBoolean(ctx.getString(R.string.show_media_info_key), false)
 
         val videoCodec = videoCodecName(videoTrack?.sampleMimeType)
@@ -2253,7 +2253,7 @@ class GeneratorPlayer : FullScreenPlayer() {
         viewModel.attachGenerator(generator, index)
 
         context?.let { ctx ->
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+            val settingsManager = ctx.accountSettingsPreferences()
             showName = settingsManager.getBoolean(ctx.getString(R.string.show_name_key), true)
             showResolution =
                 settingsManager.getBoolean(ctx.getString(R.string.show_resolution_key), true)

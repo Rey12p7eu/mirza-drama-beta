@@ -18,7 +18,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.PendingIntentCompat
 import androidx.core.net.toUri
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
 import com.lagradost.cloudstream3.BuildConfig
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
@@ -111,11 +110,11 @@ const val DOWNLOAD_CHANNEL_DESCRIPT = "The download notification channel"
 
 object VideoDownloadManager {
     fun maxConcurrentDownloads(context: Context): Int =
-        PreferenceManager.getDefaultSharedPreferences(context)
+        context.accountSettingsPreferences()
             ?.getInt(context.getString(R.string.download_parallel_key), 3) ?: 3
 
     private fun maxConcurrentConnections(context: Context): Int =
-        PreferenceManager.getDefaultSharedPreferences(context)
+        context.accountSettingsPreferences()
             ?.getInt(context.getString(R.string.download_concurrent_key), 3) ?: 3
 
     private val _currentDownloads: MutableStateFlow<Set<Int>> = MutableStateFlow(emptySet())

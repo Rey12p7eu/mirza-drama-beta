@@ -29,7 +29,6 @@ import androidx.core.view.isVisible
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.CommonActivity.keyEventListener
 import com.lagradost.cloudstream3.CommonActivity.screenHeightWithOrientation
 import com.lagradost.cloudstream3.CommonActivity.screenWidthWithOrientation
@@ -50,6 +49,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.round
 import kotlin.math.roundToInt
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 /**
  * Handles all gesture, volume, brightness, speed-up, zoom, and hardware-key-event input for a
@@ -215,7 +215,7 @@ class PlayerGestureHelper(private val playerView: PlayerView) {
     /** Called from [PlayerView.initialize] after views are bound. */
     fun initialize() {
         try {
-            val sm = PreferenceManager.getDefaultSharedPreferences(context)
+            val sm = context.accountSettingsPreferences()
             swipeVerticalEnabled = sm.getBoolean(context.getString(R.string.swipe_vertical_enabled_key), true)
             swipeHorizontalEnabled = sm.getBoolean(context.getString(R.string.swipe_enabled_key), true)
             extraBrightnessEnabled = sm.getBoolean(context.getString(R.string.extra_brightness_key), false)

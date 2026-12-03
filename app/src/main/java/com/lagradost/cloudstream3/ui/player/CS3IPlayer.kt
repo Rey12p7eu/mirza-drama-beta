@@ -73,7 +73,6 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.trackselection.TrackSelector
 import androidx.media3.extractor.mp4.FragmentedMp4Extractor
 import androidx.media3.ui.SubtitleView
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
 import com.lagradost.cloudstream3.AudioFile
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
@@ -123,6 +122,8 @@ import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSession
 import kotlin.uuid.toJavaUuid
+import com.lagradost.cloudstream3.utils.accountAppSettings
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 const val TAG = "CS3ExoPlayer"
 const val PREFERRED_AUDIO_LANGUAGE_KEY = "preferred_audio_language"
@@ -766,7 +767,7 @@ class CS3IPlayer : IPlayer {
         }
 
         fun tryCreateEngine(context: Context, diskCacheSize: Long): CronetEngine? {
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(context)
+            val settingsManager = context.accountSettingsPreferences()
             val dns = settingsManager.getInt(context.getString(R.string.dns_pref), 0)
             
             if (dns == 9) {
@@ -1116,7 +1117,7 @@ class CS3IPlayer : IPlayer {
                         .build()
                 )
                 .setRenderersFactory { eventHandler, videoRendererEventListener, audioRendererEventListener, _, metadataRendererOutput ->
-                    val settings = AppSettings(context)
+                    val settings = accountAppSettings(context)
 
                     // Only create the compressor when the setting is actually enabled.
                     // When it's off, `compressor` stays null and nothing about the audio
@@ -1443,12 +1444,12 @@ class CS3IPlayer : IPlayer {
         onlineSource: HttpDataSource.Factory? = null,
     ) {
         Log.i(TAG, "loadExo")
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(context)
+        val settingsManager = context.accountSettingsPreferences()
         val maxVideoHeight = settingsManager.getInt(
             context.getString(if (context.isUsingMobileData()) R.string.quality_pref_mobile_data_key else R.string.quality_pref_key),
             Int.MAX_VALUE
         )
-        val settings = AppSettings(context)
+        val settings = accountAppSettings(context)
         val tunnelingEnabled = settings.player.tunneledPlayback.get()
         try {
             hasUsedFirstRender = false
@@ -1668,7 +1669,7 @@ class CS3IPlayer : IPlayer {
 
                         Player.STATE_ENDED -> {
                             // Only play next episode if autoplay is on (default)
-                            if (PreferenceManager.getDefaultSharedPreferences(context)
+                            if (context.accountSettingsPreferences()
                                     ?.getBoolean(
                                         context.getString(R.string.autoplay_next_key),
                                         true
@@ -1883,7 +1884,7 @@ class CS3IPlayer : IPlayer {
 
                     val defaultSet = default.map { it.toString() }.toSet()
                     val currentPrefMedia = try {
-                        PreferenceManager.getDefaultSharedPreferences(context)
+                        context.accountSettingsPreferences()
                             .getStringSet(
                                 context.getString(R.string.prefer_media_type_key),
                                 defaultSet

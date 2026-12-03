@@ -12,7 +12,7 @@ import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.utils.SubtitleHelper.fromTagToLanguageName
 import com.lagradost.cloudstream3.utils.SubtitleHelper.getNameNextToFlagEmoji
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
-import com.lagradost.cloudstream4.rememberAppSettings
+import com.lagradost.cloudstream3.utils.rememberAccountAppSettings
 import com.mihon.presentation.settings.Preference
 import com.mihon.presentation.settings.SearchableSettings
 import kotlinx.collections.immutable.persistentListOf
@@ -45,7 +45,7 @@ object SettingsProvidersScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val settings = rememberAppSettings()
+        val settings = rememberAccountAppSettings()
 
         val default = AllLanguagesName to stringResource(R.string.all_languages_preference)
         val languages = APIHolder.apis.withLock {

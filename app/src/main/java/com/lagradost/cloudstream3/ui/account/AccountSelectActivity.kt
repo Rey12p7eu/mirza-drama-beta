@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.util.Log
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.viewModels
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import com.lagradost.cloudstream3.CommonActivity
 import com.lagradost.cloudstream3.CommonActivity.loadThemes
@@ -35,6 +34,7 @@ import com.lagradost.cloudstream3.utils.UIHelper.enableEdgeToEdgeCompat
 import com.lagradost.cloudstream3.utils.UIHelper.fixSystemBarsPadding
 import com.lagradost.cloudstream3.utils.UIHelper.openActivity
 import com.lagradost.cloudstream3.utils.UIHelper.setNavigationBarColorCompat
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 class AccountSelectActivity : FragmentActivity(), BiometricCallback {
 
@@ -72,7 +72,7 @@ class AccountSelectActivity : FragmentActivity(), BiometricCallback {
         enableEdgeToEdgeCompat()
         setNavigationBarColorCompat(R.attr.primaryBlackBackground)
 
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        val settingsManager = this.accountSettingsPreferences()
         val skipStartup = settingsManager.getBoolean(
             getString(R.string.skip_startup_account_select_key), false
         ) || accounts.count() <= 1

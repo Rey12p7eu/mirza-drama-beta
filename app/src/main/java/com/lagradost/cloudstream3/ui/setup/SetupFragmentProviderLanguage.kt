@@ -6,7 +6,6 @@ import android.widget.ArrayAdapter
 import androidx.core.content.edit
 import androidx.core.util.forEach
 import androidx.navigation.fragment.findNavController
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.AllLanguagesName
 import com.lagradost.cloudstream3.APIHolder
 import com.lagradost.cloudstream3.databinding.FragmentSetupProviderLanguagesBinding
@@ -16,6 +15,7 @@ import com.lagradost.cloudstream3.ui.BaseFragment
 import com.lagradost.cloudstream3.utils.AppContextUtils.getApiProviderLangSettings
 import com.lagradost.cloudstream3.utils.SubtitleHelper.getNameNextToFlagEmoji
 import com.lagradost.cloudstream3.utils.UIHelper.fixSystemBarsPadding
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 class SetupFragmentProviderLanguage : BaseFragment<FragmentSetupProviderLanguagesBinding>(
     BaseFragment.BindingCreator.Inflate(FragmentSetupProviderLanguagesBinding::inflate)
@@ -29,7 +29,7 @@ class SetupFragmentProviderLanguage : BaseFragment<FragmentSetupProviderLanguage
         safe {
             val ctx = context ?: return@safe
 
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+            val settingsManager = ctx.accountSettingsPreferences()
 
             val arrayAdapter =
                 ArrayAdapter<String>(ctx, R.layout.sort_bottom_single_choice)

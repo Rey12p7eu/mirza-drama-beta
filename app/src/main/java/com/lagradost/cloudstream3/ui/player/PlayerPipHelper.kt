@@ -13,12 +13,12 @@ import android.os.Build
 import android.util.Rational
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.CommonActivity
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
 import kotlin.math.roundToInt
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 object PlayerPipHelper {
     /** Is pip (Player in Player) supported, and enabled? */
@@ -35,7 +35,7 @@ object PlayerPipHelper {
     /** Is pip enabled in app settings? */
     private fun Context.hasPIPEnabled(): Boolean {
         return try {
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+            val settingsManager = this.accountSettingsPreferences()
             settingsManager?.getBoolean(
                 getString(R.string.pip_enabled_key),
                 true

@@ -39,7 +39,6 @@ import androidx.core.widget.ContentLoadingProgressBar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.navigation.fragment.findNavController
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.tvprovider.media.tv.PreviewChannelHelper
@@ -383,7 +382,7 @@ object AppContextUtils {
     }
 
     fun Context.getApiDubstatusSettings(): HashSet<DubStatus> {
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        val settingsManager = this.accountSettingsPreferences()
         val hashSet = HashSet<DubStatus>()
         hashSet.addAll(DubStatus.values())
         val list = settingsManager.getStringSet(
@@ -398,7 +397,7 @@ object AppContextUtils {
     }
 
     fun Context.getApiProviderLangSettings(): HashSet<String> {
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        val settingsManager = this.accountSettingsPreferences()
         val hashSet = hashSetOf(AllLanguagesName) // def is all languages
 //        hashSet.add("en") // def is only en
         val list = settingsManager.getStringSet(
@@ -411,7 +410,7 @@ object AppContextUtils {
     }
 
     fun Context.getApiTypeSettings(): HashSet<TvType> {
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        val settingsManager = this.accountSettingsPreferences()
         val hashSet = HashSet<TvType>()
         hashSet.addAll(TvType.values())
         val list = settingsManager.getStringSet(
@@ -433,12 +432,12 @@ object AppContextUtils {
     }
 
     private fun Context.getHasTrailers(): Boolean {
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        val settingsManager = this.accountSettingsPreferences()
         return settingsManager.getBoolean(this.getString(R.string.show_trailers_key), true)
     }
 
     fun Context.shouldShowPlayerMetadata(): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val prefs = this.accountSettingsPreferences()
         return prefs.getBoolean(
             getString(R.string.show_player_metadata_key),
             true
@@ -447,7 +446,7 @@ object AppContextUtils {
 
     /** True when the user enabled NSFW content in settings ("Enable NSFW on supported Extensions"). */
     fun Context.isNsfwEnabled(): Boolean {
-        return PreferenceManager.getDefaultSharedPreferences(this)
+        return this.accountSettingsPreferences()
             .getBoolean(getString(R.string.enable_nsfw_on_providers_key), false)
     }
 
@@ -467,7 +466,7 @@ object AppContextUtils {
 
         val defaultSet = default.map { it.toString() }.toSet()
         val currentPrefMedia = try {
-            PreferenceManager.getDefaultSharedPreferences(this)
+            this.accountSettingsPreferences()
                 .getStringSet(this.getString(R.string.prefer_media_type_key), defaultSet)
                 ?.mapNotNull { it.toIntOrNull() ?: return@mapNotNull null }
         } catch (e: Throwable) {
@@ -496,7 +495,7 @@ object AppContextUtils {
     fun Context.filterSearchResultByFilmQuality(data: List<SearchResponse>): List<SearchResponse> {
         // Filter results omitting entries with certain quality
         if (data.isNotEmpty()) {
-            val filteredSearchQuality = AppSettings(this).ui.filterQuality.get() /*PreferenceManager.getDefaultSharedPreferences(this)
+            val filteredSearchQuality = accountAppSettings(this).ui.filterQuality.get() /*this.accountSettingsPreferences()
                 ?.getStringSet(getString(R.string.pref_filter_search_quality_key), setOf())
                 ?.mapNotNull { entry ->
                     entry.toIntOrNull() ?: return@mapNotNull null
@@ -515,7 +514,7 @@ object AppContextUtils {
     fun Context.filterHomePageListByFilmQuality(data: HomePageList): HomePageList {
         // Filter results omitting entries with certain quality
         if (data.list.isNotEmpty()) {
-            val filteredSearchQuality = AppSettings(this).ui.filterQuality.get() /*PreferenceManager.getDefaultSharedPreferences(this)
+            val filteredSearchQuality = accountAppSettings(this).ui.filterQuality.get() /*this.accountSettingsPreferences()
                 ?.getStringSet(getString(R.string.pref_filter_search_quality_key), setOf())
                 ?.mapNotNull { entry ->
                     entry.toIntOrNull() ?: return@mapNotNull null
@@ -741,7 +740,7 @@ object AppContextUtils {
         startValue: Int = 0
     ) {
         try {
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+            val settingsManager = this.accountSettingsPreferences()
             Kitsu.isEnabled =
                 settingsManager.getBoolean(this.getString(R.string.show_kitsu_posters_key), true)
         } catch (t: Throwable) {

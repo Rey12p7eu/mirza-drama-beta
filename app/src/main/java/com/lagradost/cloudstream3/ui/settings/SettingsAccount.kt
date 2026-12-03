@@ -14,7 +14,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
-import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
 import androidx.recyclerview.widget.RecyclerView
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.openBrowser
@@ -70,6 +69,7 @@ import com.lagradost.cloudstream3.utils.UIHelper.showProgress
 import com.lagradost.cloudstream3.utils.setText
 import com.lagradost.cloudstream3.utils.txt
 import qrcode.QRCode
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 class SettingsAccount : BasePreferenceFragmentCompat(), BiometricCallback {
     companion object {
@@ -411,7 +411,7 @@ class SettingsAccount : BasePreferenceFragmentCompat(), BiometricCallback {
     private fun updateAuthPreference(enabled: Boolean) {
         val biometricKey = getString(R.string.biometric_key)
 
-        PreferenceManager.getDefaultSharedPreferences(context ?: return).edit {
+        context ?: return.accountSettingsPreferences().edit {
             putBoolean(biometricKey, enabled)
         }
         findPreference<SwitchPreference>(biometricKey)?.isChecked = enabled

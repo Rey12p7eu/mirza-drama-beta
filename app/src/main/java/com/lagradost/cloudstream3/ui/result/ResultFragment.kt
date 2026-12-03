@@ -5,7 +5,6 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.preference.PreferenceManager
 import coil3.dispose
 import com.lagradost.cloudstream3.DubStatus
 import com.lagradost.cloudstream3.R
@@ -23,6 +22,7 @@ import com.lagradost.cloudstream3.utils.ImageLoader.loadImage
 import com.lagradost.cloudstream3.utils.UiImage
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 const val START_ACTION_RESUME_LATEST = 1
 const val START_ACTION_LOAD_EP = 2
@@ -280,7 +280,7 @@ object ResultFragment {
 
     fun Fragment.getStoredData(): StoredData? {
         val context = this.context ?: this.activity ?: return null
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(context)
+        val settingsManager = context.accountSettingsPreferences()
         val url = arguments?.getString(URL_BUNDLE) ?: return null
         val apiName = arguments?.getString(API_NAME_BUNDLE) ?: return null
         val name = arguments?.getString(NAME_BUNDLE) ?: return null

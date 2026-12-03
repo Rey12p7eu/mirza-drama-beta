@@ -6,7 +6,6 @@ import android.view.ViewGroup
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
-import androidx.preference.PreferenceManager
 import coil3.dispose
 import com.lagradost.cloudstream3.APIHolder.unixTimeMS
 import com.lagradost.cloudstream3.CommonActivity
@@ -38,6 +37,7 @@ import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 /**
  * Ids >= 1000 are reserved for VideoClickActions
@@ -83,7 +83,7 @@ class EpisodeAdapter(
         const val HAS_POSTER: Int = 0
         const val HAS_NO_POSTER: Int = 1
         fun getPlayerAction(context: Context): Int {
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(context)
+            val settingsManager = context.accountSettingsPreferences()
             val playerPref =
                 settingsManager.getString(context.getString(R.string.player_default_key), "")
 

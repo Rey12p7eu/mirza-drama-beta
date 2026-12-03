@@ -26,7 +26,7 @@ import com.lagradost.cloudstream4.compose.EMULATOR
 import com.lagradost.cloudstream4.compose.PHONE
 import com.lagradost.cloudstream4.compose.TV
 import com.lagradost.cloudstream4.compose.isLayout
-import com.lagradost.cloudstream4.rememberAppSettings
+import com.lagradost.cloudstream3.utils.rememberAccountAppSettings
 import com.mihon.presentation.settings.Preference
 import com.mihon.presentation.settings.SearchableSettings
 import kotlinx.collections.immutable.persistentListOf
@@ -41,7 +41,7 @@ object SettingsPlayerScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val settings = rememberAppSettings()
+        val settings = rememberAccountAppSettings()
 
         val context = LocalContext.current
         val defaultPlayerName = stringResource(R.string.player_settings_play_in_app)

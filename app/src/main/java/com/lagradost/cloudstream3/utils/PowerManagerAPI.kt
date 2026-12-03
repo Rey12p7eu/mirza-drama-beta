@@ -10,7 +10,6 @@ import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.core.net.toUri
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.BuildConfig
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.R
@@ -38,7 +37,7 @@ object BatteryOptimizationChecker {
     }
 
     fun Context.showBatteryOptimizationDialog() {
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        val settingsManager = this.accountSettingsPreferences()
         try {
             AlertDialog.Builder(this)
                 .setTitle(R.string.battery_dialog_title)
@@ -58,7 +57,7 @@ object BatteryOptimizationChecker {
 
     private fun shouldShowBatteryOptimizationDialog(context: Context): Boolean {
         val isRestricted = isAppRestricted(context)
-        val isOptimizedNotShown = PreferenceManager.getDefaultSharedPreferences(context)
+        val isOptimizedNotShown = context.accountSettingsPreferences()
             .getBoolean(context.getString(R.string.battery_optimisation_key), true)
         return isRestricted && isOptimizedNotShown && isLayout(PHONE)
     }

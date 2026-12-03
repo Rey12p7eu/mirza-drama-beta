@@ -3,9 +3,9 @@ package com.lagradost.cloudstream3.ui.settings
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream4.compose.DeviceLayout.Companion.isAutoTv
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 object Globals {
     var beneneCount = 0
@@ -17,7 +17,7 @@ object Globals {
     private var layoutId = INVALID
 
     private fun Context.getLayoutInt(): Int {
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        val settingsManager = this.accountSettingsPreferences()
         return settingsManager.getInt(this.getString(R.string.app_layout_key), -1)
     }
 

@@ -36,7 +36,7 @@ import com.lagradost.cloudstream3.utils.parseMarkdown
 import com.lagradost.cloudstream4.compose.BlackButton
 import com.lagradost.cloudstream4.compose.Screen
 import com.lagradost.cloudstream4.compose.WhiteButton
-import com.lagradost.cloudstream4.rememberAppSettings
+import com.lagradost.cloudstream3.utils.rememberAccountAppSettings
 import com.lagradost.cloudstream4.viewmodels.GithubAction
 import com.lagradost.cloudstream4.viewmodels.GithubAction.AutoSearchForUpdate
 import com.lagradost.cloudstream4.viewmodels.GithubAction.Dismiss
@@ -55,7 +55,7 @@ object MainActivityScreen : Screen {
     fun githubViewModel(): GithubViewModel? {
         // By having the ComponentActivity as the owner we can have a singleton viewmodel
         val activity = LocalActivity.current as? ComponentActivity ?: return null
-        val settings = rememberAppSettings()
+        val settings = rememberAccountAppSettings()
         return viewModel(viewModelStoreOwner = activity) {
             GithubViewModel(
                 remoteUserName = APK_USERNAME,

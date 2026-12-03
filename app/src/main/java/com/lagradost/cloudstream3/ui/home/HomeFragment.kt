@@ -23,7 +23,6 @@ import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getActivity
@@ -88,6 +87,7 @@ import com.lagradost.cloudstream3.utils.UIHelper.getSpanCount
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
 import com.lagradost.cloudstream3.utils.UIHelper.popupMenuNoIconsAndNoStringRes
 import com.lagradost.cloudstream3.utils.UIHelper.toPx
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 private const val TAG = "HomeFragment"
 
@@ -759,7 +759,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             // set visibility first, to apply a scroll effect later
             context?.let {
                 if (isLayout(TV)) {
-                    val settingsManager = PreferenceManager.getDefaultSharedPreferences(it)
+                    val settingsManager = it.accountSettingsPreferences()
                     val toggleClock =
                         settingsManager.getBoolean(
                             getString(R.string.tv_layout_clock_key),
@@ -833,7 +833,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
 
         //Load value for toggling Random button. Hide at startup
         context?.let {
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(it)
+            val settingsManager = it.accountSettingsPreferences()
             toggleRandomButton =
                 settingsManager.getBoolean(
                     getString(R.string.random_button_key),

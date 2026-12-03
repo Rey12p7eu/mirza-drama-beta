@@ -18,7 +18,6 @@ import androidx.core.view.allViews
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.google.android.material.tabs.TabLayout
@@ -57,6 +56,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 const val LIBRARY_FOLDER = "library_folder"
 
@@ -196,7 +196,7 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
 
         //Load value for toggling Random button. Hide at startup
         context?.let {
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(it)
+            val settingsManager = it.accountSettingsPreferences()
             toggleRandomButton =
                 settingsManager.getBoolean(
                     getString(R.string.random_button_key),

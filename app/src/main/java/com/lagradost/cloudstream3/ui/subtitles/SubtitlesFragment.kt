@@ -27,7 +27,6 @@ import androidx.media3.common.text.Cue
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.SubtitleView
-import androidx.preference.PreferenceManager
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
@@ -60,6 +59,7 @@ import com.lagradost.cloudstream3.utils.UIHelper.toPx
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.io.File
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 const val SUBTITLE_KEY = "subtitle_settings"
 const val SUBTITLE_AUTO_SELECT_KEY = "subs_auto_select"
@@ -696,13 +696,13 @@ class SubtitlesFragment : BaseDialogFragment<SubtitleSettingsBinding>(
             //Fetch current value from preference
             context?.let { ctx ->
                 subtitlesFilterSubLang.isChecked =
-                    PreferenceManager.getDefaultSharedPreferences(ctx)
+                    ctx.accountSettingsPreferences()
                         .getBoolean(getString(R.string.filter_sub_lang_key), false)
             }
 
             subtitlesFilterSubLang.setOnCheckedChangeListener { _, b ->
                 context?.let { ctx ->
-                    PreferenceManager.getDefaultSharedPreferences(ctx).edit {
+                    ctx.accountSettingsPreferences().edit {
                         putBoolean(getString(R.string.filter_sub_lang_key), b)
                     }
                 }

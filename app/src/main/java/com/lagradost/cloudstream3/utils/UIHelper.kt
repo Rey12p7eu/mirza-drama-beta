@@ -63,7 +63,6 @@ import androidx.fragment.app.FragmentActivity
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.palette.graphics.Palette
-import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
@@ -509,7 +508,7 @@ object UIHelper {
 
     fun Context?.isBottomLayout(): Boolean {
         if (this == null) return true
-        val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
+        val settingsManager = this.accountSettingsPreferences()
         return settingsManager.getBoolean(getString(R.string.bottom_title_key), true)
     }
 

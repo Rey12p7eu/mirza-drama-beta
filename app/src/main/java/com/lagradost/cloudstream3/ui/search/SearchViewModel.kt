@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.APIHolder.apis
 import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
@@ -28,6 +27,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 
 data class ExpandableSearchList(
@@ -72,7 +72,7 @@ private val JAV_CODE_REGEX = Regex(
 /** Whether the adult-content search filter is turned on in settings (default on). */
 fun isHideAdultSearchEnabled(): Boolean {
     val context = CloudStreamApp.context ?: return true
-    return PreferenceManager.getDefaultSharedPreferences(context)
+    return context.accountSettingsPreferences()
         .getBoolean(context.getString(R.string.hide_adult_search_key), true)
 }
 

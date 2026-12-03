@@ -5,7 +5,6 @@ import android.widget.AbsListView
 import android.widget.ArrayAdapter
 import androidx.core.content.edit
 import androidx.navigation.fragment.findNavController
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.databinding.FragmentSetupMediaBinding
@@ -13,6 +12,7 @@ import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.ui.BaseFragment
 import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream3.utils.UIHelper.fixSystemBarsPadding
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 class SetupFragmentMedia : BaseFragment<FragmentSetupMediaBinding>(
     BaseFragment.BindingCreator.Inflate(FragmentSetupMediaBinding::inflate)
@@ -25,7 +25,7 @@ class SetupFragmentMedia : BaseFragment<FragmentSetupMediaBinding>(
     override fun onBindingCreated(binding: FragmentSetupMediaBinding) {
         safe {
             val ctx = context ?: return@safe
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+            val settingsManager = ctx.accountSettingsPreferences()
             val prefKey = getString(R.string.prefer_media_type_key)
 
             val arrayAdapter =

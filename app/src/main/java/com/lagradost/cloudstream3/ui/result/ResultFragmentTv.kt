@@ -66,6 +66,7 @@ import com.lagradost.cloudstream3.utils.getImageFromDrawable
 import com.lagradost.cloudstream3.utils.setText
 import com.lagradost.cloudstream3.utils.setTextHtml
 import com.lagradost.cloudstream3.utils.txt
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 class ResultFragmentTv : BaseFragment<FragmentResultTvBinding>(
     BindingCreator.Inflate(FragmentResultTvBinding::inflate)
@@ -925,7 +926,7 @@ class ResultFragmentTv : BaseFragment<FragmentResultTvBinding>(
 
                         populateChips(resultTag, d.tags)
                         val prefs =
-                            androidx.preference.PreferenceManager.getDefaultSharedPreferences(root.context)
+                            root.context.accountSettingsPreferences()
                         val showCast = prefs.getBoolean(
                             root.context.getString(R.string.show_cast_in_details_key),
                             true

@@ -36,7 +36,6 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.google.android.material.button.MaterialButton
 import com.lagradost.cloudstream3.CommonActivity.keyEventListener
@@ -67,6 +66,7 @@ import com.lagradost.cloudstream3.utils.UIHelper.toPx
 import com.lagradost.cloudstream3.utils.setText
 import com.lagradost.cloudstream3.utils.txt
 import kotlin.math.roundToInt
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 private const val SUBTITLE_DELAY_BUNDLE_KEY = "subtitle_delay"
 
@@ -1030,7 +1030,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
         val isGone = isLocked || !isShowing
         var togglePlayerTitleGone = isGone
         context?.let {
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(it)
+            val settingsManager = it.accountSettingsPreferences()
             val limitTitle = settingsManager.getInt(getString(R.string.prefer_limit_title_key), 0)
             if (limitTitle < 0) {
                 togglePlayerTitleGone = true
@@ -1393,7 +1393,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
         try {
             context?.let { ctx ->
-                val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+                val settingsManager = ctx.accountSettingsPreferences()
 
                 androidTVInterfaceOffSeekTime =
                     settingsManager.getInt(

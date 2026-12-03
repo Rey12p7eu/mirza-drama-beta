@@ -6,7 +6,6 @@ import android.widget.ArrayAdapter
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.navigation.fragment.findNavController
-import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.BuildConfig
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 import com.lagradost.cloudstream3.CommonActivity
@@ -19,6 +18,7 @@ import com.lagradost.cloudstream3.ui.settings.appLanguages
 import com.lagradost.cloudstream3.ui.settings.getCurrentLocale
 import com.lagradost.cloudstream3.ui.settings.nameNextToFlagEmoji
 import com.lagradost.cloudstream3.utils.UIHelper.fixSystemBarsPadding
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 const val HAS_DONE_SETUP_KEY = "HAS_DONE_SETUP"
 
@@ -34,7 +34,7 @@ class SetupFragmentLanguage : BaseFragment<FragmentSetupLanguageBinding>(
         // We don't want a crash for all users
         safe {
             val ctx = context ?: return@safe
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+            val settingsManager = ctx.accountSettingsPreferences()
 
             val arrayAdapter =
                 ArrayAdapter<String>(ctx, R.layout.sort_bottom_single_choice)
