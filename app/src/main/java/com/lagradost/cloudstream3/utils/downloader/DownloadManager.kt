@@ -103,6 +103,7 @@ import kotlinx.coroutines.withContext
 import java.io.Closeable
 import java.io.IOException
 import java.io.OutputStream
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 const val DOWNLOAD_CHANNEL_ID = "cloudstream3.general"
 const val DOWNLOAD_CHANNEL_NAME = "Downloads"

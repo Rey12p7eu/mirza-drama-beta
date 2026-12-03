@@ -9,6 +9,7 @@ import com.lagradost.cloudstream3.getFolderPrefix
 import com.lagradost.cloudstream3.isEpisodeBased
 import com.lagradost.safefile.MediaFileContentType
 import com.lagradost.safefile.SafeFile
+import com.lagradost.cloudstream3.utils.accountSettingsPreferences
 
 object DownloadFileManagement {
     private const val RESERVED_CHARS = "|\\?*<\":>+[]/\'"
