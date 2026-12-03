@@ -28,8 +28,16 @@ import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
@@ -144,16 +152,29 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
     ActionHandler<TestAction> {
     private val dispatcher = MultiActiveQuery<Uuid>(Dispatchers.IO)
 
+    /** A provider test is failed when it does not finish within this time. */
+    private val providerTestTimeoutMs = 30_000L
+
+    /** How many provider tests run at the same time during "Test all". */
+    private val maxConcurrentTests = 20
+    private val testSemaphore = Semaphore(maxConcurrentTests)
+
+    /** The running "Test all" job, so Stop can cancel it. */
+    private var runAllJob: Job? = null
+
     override fun onAction(action: TestAction) {
         when (action) {
             TestAction.Cancel -> {
                 viewModelScope.launch {
+                    runAllJob?.cancel()
+                    runAllJob = null
                     dispatcher.cancelAll()
                 }
             }
 
             TestAction.Start -> {
-                viewModelScope.launch {
+                runAllJob?.cancel()
+                runAllJob = viewModelScope.launch {
                     runAll()
                 }
             }
@@ -258,11 +279,81 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
         }
     }
 
+    /**
+     * Tests every provider at the same time instead of one by one.
+     * Up to [maxConcurrentTests] run together; each one fails when it
+     * takes longer than [providerTestTimeoutMs], so a few dead or very
+     * slow providers can no longer hold up the whole batch.
+     */
     private suspend fun runAll() {
         val apis = state.value.items.sorted
+        coroutineScope {
+            apis.map { uuid ->
+                async(Dispatchers.IO) {
+                    testSemaphore.withPermit {
+                        executeTest(uuid)
+                    }
+                }
+            }.awaitAll()
+        }
+        runAllJob = null
+    }
 
-        for (api in apis) {
-            runSingleTest(api)
+    /** Runs one provider test in the caller's coroutine, with a timeout. */
+    private suspend fun executeTest(uuid: Uuid) {
+        val internalApi = state.value.internalApis[uuid] ?: return
+
+        updateState {
+            val newItems = items.updating(uuid) {
+                copy(
+                    isLoading = true,
+                    log = persistentListOf(),
+                    highestLogLevel = LogLevel.Verbose,
+                    result = null,
+                )
+            }
+            copy(
+                /**
+                 * We assume that runSingleProviderTest will not crash, so the final updateState
+                 * will always be called and decrement this
+                 * */
+                activeQueries = activeQueries + 1,
+                items = newItems
+            )
+        }
+
+        val logger = object : Log {
+            override fun log(item: LogItem) {
+                updateState {
+                    copy(items = items.updating(uuid) {
+                        addMessage(item)
+                    })
+                }
+            }
+        }
+
+        val result = try {
+            withTimeout(providerTestTimeoutMs) {
+                runSingleProviderTest(internalApi, logger)
+            }
+        } catch (e: TimeoutCancellationException) {
+            logger.e("Test", "Timed out after ${providerTestTimeoutMs / 1000} seconds")
+            TestResultProvider(false, e)
+        }
+
+        updateState {
+            copy(
+                activeQueries = activeQueries - 1,
+                items = items.updating(uuid) {
+                    copy(
+                        isLoading = false,
+                        result = result,
+                        /** Only set the log level when done to prevent items from sorting directly */
+                        highestLogLevel = log.fold(
+                            highestLogLevel
+                        ) { acc, item -> acc.highestLogLevel(item.level) }
+                    )
+                })
         }
     }
 
@@ -316,54 +407,8 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
     }
 
     private suspend fun runSingleTest(uuid: Uuid) {
-        val internalApi = state.value.internalApis[uuid] ?: return
-
         dispatcher.launch(uuid) {
-            updateState {
-                val newItems = items.updating(uuid) {
-                    copy(
-                        isLoading = true,
-                        log = persistentListOf(),
-                        highestLogLevel = LogLevel.Verbose,
-                        result = null,
-                    )
-                }
-                copy(
-                    /**
-                     * We assume that runSingleProviderTest will not crash, so the final updateState
-                     * will always be called and decrement this
-                     * */
-                    activeQueries = activeQueries + 1,
-                    items = newItems
-                )
-            }
-
-            val logger = object : Log {
-                override fun log(item: LogItem) {
-                    updateState {
-                        copy(items = items.updating(uuid) {
-                            addMessage(item)
-                        })
-                    }
-                }
-            }
-
-            val result = runSingleProviderTest(internalApi, logger)
-
-            updateState {
-                copy(
-                    activeQueries = activeQueries - 1,
-                    items = items.updating(uuid) {
-                        copy(
-                            isLoading = false,
-                            result = result,
-                            /** Only set the log level when done to prevent items from sorting directly */
-                            highestLogLevel = log.fold(
-                                highestLogLevel
-                            ) { acc, item -> acc.highestLogLevel(item.level) }
-                        )
-                    })
-            }
+            executeTest(uuid)
         }
     }
 }
