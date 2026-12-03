@@ -186,13 +186,15 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
             }.map { name ->
                 name to getApiFromNameNull(name)?.supportedTypes
             }.filter { (_, types) ->
-                types?.any { preferredTypes.contains(it.ordinal) } == true
+                // Providers without a declared type are kept: an empty or unknown
+                // supportedTypes does not mean the provider should be hidden from search.
+                types.isNullOrEmpty() || types.any { preferredTypes.contains(it.ordinal) }
             }
 
             searchViewModel.searchAndCancel(
                 query = query,
                 providersActive = notFilteredBySelectedTypes.filter { (_, types) ->
-                    types?.any { selectedSearchTypes.contains(it) } == true
+                    types.isNullOrEmpty() || types.any { selectedSearchTypes.contains(it) }
                 }.ifEmpty { notFilteredBySelectedTypes }.map { it.first }.toSet()
             )
         }
