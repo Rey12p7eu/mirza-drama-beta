@@ -479,13 +479,17 @@ object AppContextUtils {
         val allApis =
             apis.filter { api -> (hasUniversal || langs.contains(api.lang)) && (api.hasMainPage || !hasHomePageIsRequired) }
                 // NSFW-only providers stay deactivated until NSFW is enabled in settings,
-                // even when the extension is installed.
-                .filter { api -> nsfwEnabled || api.supportedTypes.any { it != TvType.NSFW } }
+                // even when the extension is installed. Providers that do not declare any
+                // type at all are kept: an empty supportedTypes does not mean NSFW, and
+                // dropping them would silently hide them from home, search and everywhere
+                // else this list is used.
+                .filter { api -> nsfwEnabled || api.supportedTypes.isEmpty() || api.supportedTypes.any { it != TvType.NSFW } }
         return if (currentPrefMedia.isEmpty()) {
             allApis
         } else {
-            // Filter API depending on preferred media type
-            allApis.filter { api -> api.supportedTypes.any { currentPrefMedia.contains(it.ordinal) } }
+            // Filter API depending on preferred media type.
+            // Providers without a declared type are kept (same reason as above).
+            allApis.filter { api -> api.supportedTypes.isEmpty() || api.supportedTypes.any { currentPrefMedia.contains(it.ordinal) } }
         }
     }
 
