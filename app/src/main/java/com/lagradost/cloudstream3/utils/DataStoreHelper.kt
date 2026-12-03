@@ -102,6 +102,11 @@ object DataStoreHelper {
         "search_pref_providers", List(0) { "" }
     )
 
+    /** One-time reset of the saved search providers (see searchPreferenceProviders). */
+    private var searchProvidersResetDone: Boolean by UserPreferenceDelegate(
+        "search_pref_providers_reset_v1", false
+    )
+
     private fun serializeTv(data: List<TvType>): List<String> = data.map { it.name }
 
     private fun deserializeTv(data: List<String>): List<TvType> {
@@ -112,9 +117,23 @@ object DataStoreHelper {
 
     var searchPreferenceProviders: List<String>
         get() {
+            if (!searchProvidersResetDone) {
+                // One-time reset: the saved provider list may have been stored while
+                // filterProviderByPreferredMedia wrongly excluded providers (the NSFW
+                // gate dropped providers without a declared type, and the default
+                // list required a main page), so clear it to fall back to the full
+                // valid provider list. The user can narrow it again in the search
+                // filter dialog if they want to.
+                searchPreferenceProvidersStrings = emptyList()
+                searchProvidersResetDone = true
+            }
             val ret = searchPreferenceProvidersStrings
             return ret.ifEmpty {
-                context?.filterProviderByPreferredMedia()?.map { it.name } ?: emptyList()
+                // Search does not need a main page, so do not require one here:
+                // otherwise providers without a home page are silently left out
+                // of search results.
+                context?.filterProviderByPreferredMedia(hasHomePageIsRequired = false)
+                    ?.map { it.name } ?: emptyList()
             }
         }
         set(value) {
