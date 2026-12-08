@@ -625,6 +625,8 @@ class CS3IPlayer : IPlayer {
                 removeListener(it)
                 playerListener = null
             }
+            // LiveHelper's map holds the player through its listener, so it is never freed otherwise
+            LiveHelper.unregisterPlayer(this)
             stop()
             release()
         }
