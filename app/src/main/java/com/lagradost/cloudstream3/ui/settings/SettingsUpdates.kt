@@ -32,8 +32,7 @@ import com.lagradost.cloudstream3.ui.settings.utils.getChooseFolderLauncher
 import com.lagradost.cloudstream3.utils.BackupUtils
 import com.lagradost.cloudstream3.utils.BackupUtils.restorePrompt
 import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
-import com.lagradost.cloudstream3.utils.InAppUpdater.installPreReleaseIfNeeded
-import com.lagradost.cloudstream3.utils.InAppUpdater.runAutoUpdate
+import com.lagradost.cloudstream3.utils.MirzaUpdater
 import com.lagradost.cloudstream3.utils.SingleSelectionHelper.showBottomDialog
 import com.lagradost.cloudstream3.utils.SingleSelectionHelper.showDialog
 import com.lagradost.cloudstream3.utils.UIHelper.clipboardHelper
@@ -229,24 +228,15 @@ class SettingsUpdates : BasePreferenceFragmentCompat() {
         getPref(R.string.manual_check_update_key)?.let { pref ->
             pref.summary = BuildConfig.VERSION_NAME
             pref.setOnPreferenceClickListener {
-                ioSafe {
-                    if (activity?.runAutoUpdate(false) == false) {
-                        activity?.runOnUiThread {
-                            showToast(
-                                R.string.no_update_found,
-                                Toast.LENGTH_SHORT
-                            )
-                        }
-                    }
-                }
+                activity?.let { MirzaUpdater.manualCheck(it) }
                 return@setOnPreferenceClickListener true
             }
         }
 
         getPref(R.string.install_prerelease_key)?.let { pref ->
-            pref.isVisible = BuildConfig.FLAVOR == "stable"
+            pref.isVisible = false // Update upstream dimatikan; update lewat Telegram Mirza
             pref.setOnPreferenceClickListener {
-                activity?.installPreReleaseIfNeeded()
+                activity?.let { MirzaUpdater.manualCheck(it) }
                 return@setOnPreferenceClickListener true
             }
         }

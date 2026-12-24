@@ -222,6 +222,9 @@
     <string name="show_title">Judul</string>
     <string name="poster_ui_settings">Aktifkan atau nonaktifkan elemen UI pada poster</string>
     <string name="no_update_found">Tidak Ada Update Yang Ditemukan</string>
+    <string name="mirza_update_title" formatted="true">Update baru Mirza Stream by Mirza Dev!\n%1$s -&gt; %2$s</string>
+    <string name="mirza_update_message">Versi baru Mirza Stream by Mirza Dev sudah tersedia. Ketuk tombol di bawah untuk membuka Telegram dan mengambil update-nya.</string>
+    <string name="mirza_update_button">Buka Telegram</string>
     <string name="check_for_update">Periksa pembaruan</string>
     <string name="video_lock">Kunci</string>
     <string name="video_aspect_ratio_resize">Ubah Ukuran</string>
