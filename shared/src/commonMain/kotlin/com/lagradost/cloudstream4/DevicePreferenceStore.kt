@@ -52,6 +52,10 @@ class UpdatePreferences(preferences: PreferenceStore) {
     val showAppUpdates = preferences.getBoolean("auto_update", true)
     // Node id for this update
     val skipUpdate = preferences.getString("skip_update_key", "")
+    // versionCode terpasang yang sudah melewati cek update login pertama
+    // Mirza Stream: pemberitahuan update otomatis hanya tampil sekali,
+    // pada login pertama setelah pasang/update versi.
+    val mirzaFirstLoginVersion = preferences.getInt("mirza_first_login_version_key", 0)
 }
 
 class SecurityPreferences(preferences: PreferenceStore) {

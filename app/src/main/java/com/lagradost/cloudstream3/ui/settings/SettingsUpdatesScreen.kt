@@ -92,6 +92,15 @@ object SettingsUpdatesScreen : SearchableSettings {
                         }
                     ),
 
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(R.string.mirza_telegram_channel),
+                        subtitle = stringResource(R.string.mirza_telegram_channel_des),
+                        icon = painterResource(R.drawable.ic_baseline_public_24),
+                        onClick = {
+                            activity?.let { MirzaUpdater.openTelegramChannel(it) }
+                        }
+                    ),
+
                     Preference.PreferenceItem.ListPreference(
                         title = stringResource(R.string.apk_installer_settings),
                         subtitle = stringResource(R.string.apk_installer_settings_des),

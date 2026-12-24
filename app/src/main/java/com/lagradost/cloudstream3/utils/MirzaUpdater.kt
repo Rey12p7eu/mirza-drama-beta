@@ -53,13 +53,20 @@ object MirzaUpdater {
 
     private var hasAutoChecked = false
 
-    /** Cek otomatis sekali per sesi, menghormati saklar notifikasi update. */
+    /**
+     * Cek otomatis hanya pada login pertama setelah pasang/update versi,
+     * bukan tiap login. Menghormati saklar notifikasi update: bila saklar
+     * mati, login pertama belum ditandai selesai.
+     */
     fun autoCheck(activity: Activity) {
         if (hasAutoChecked || BuildConfig.DEBUG) return
         hasAutoChecked = true
         ioSafe {
             val settings = accountAppSettings(activity)
             if (!settings.updates.showAppUpdates.get()) return@ioSafe
+            if (settings.updates.mirzaFirstLoginVersion.get() == BuildConfig.VERSION_CODE) {
+                return@ioSafe
+            }
             check(activity, fromUser = false)
         }
     }
@@ -81,7 +88,19 @@ object MirzaUpdater {
             val settings = accountAppSettings(activity)
             val skipped = settings.updates.skipUpdate.get()
 
-            if (remoteCode > BuildConfig.VERSION_CODE && skipped != "mirza:$remoteCode") {
+            if (!fromUser) {
+                // Cek login pertama berhasil: tandai versi terpasang ini
+                // selesai, apa pun hasilnya, supaya dialog otomatis tidak
+                // muncul lagi pada login berikutnya. Gagal jaringan tidak
+                // ditandai (lihat catch), jadi dicoba lagi login berikutnya.
+                settings.updates.mirzaFirstLoginVersion.set(BuildConfig.VERSION_CODE)
+            }
+
+            // Cek manual selalu menampilkan dialog bila ada versi baru,
+            // melewati tanda login pertama dan pilihan lewati sebelumnya.
+            if (remoteCode > BuildConfig.VERSION_CODE &&
+                (fromUser || skipped != "mirza:$remoteCode")
+            ) {
                 activity.runOnUiThread {
                     pendingUpdate = MirzaUpdate(remoteCode, remoteName, message)
                 }
@@ -112,10 +131,15 @@ object MirzaUpdater {
     }
 
     fun openTelegram(activity: Activity) {
+        openTelegramChannel(activity)
+        pendingUpdate = null
+    }
+
+    /** Buka channel Telegram official (dari dialog update maupun Pengaturan). */
+    fun openTelegramChannel(activity: Activity) {
         safe {
             activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM_URL)))
         }
-        pendingUpdate = null
     }
 
     @Composable

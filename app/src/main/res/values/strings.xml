@@ -353,6 +353,8 @@
     <string name="mirza_update_title" formatted="true">Update baru Mirza Stream by Mirza Dev!\n%1$s -&gt; %2$s</string>
     <string name="mirza_update_message">Versi baru Mirza Stream by Mirza Dev sudah tersedia. Ketuk tombol di bawah untuk membuka Telegram dan mengambil update-nya.</string>
     <string name="mirza_update_button">Buka Telegram</string>
+    <string name="mirza_telegram_channel">Channel Telegram Official</string>
+    <string name="mirza_telegram_channel_des">t.me/mirzadevlop — info update Mirza Stream by Mirza Dev</string>
     <string name="check_for_update">Check for Update</string>
     <string name="video_lock">Lock</string>
     <string name="video_aspect_ratio_resize">Resize</string>
