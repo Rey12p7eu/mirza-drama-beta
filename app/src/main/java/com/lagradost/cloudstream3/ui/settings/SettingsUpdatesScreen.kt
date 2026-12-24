@@ -90,9 +90,6 @@ object SettingsUpdatesScreen : SearchableSettings {
                         onClick = {
                             activity?.let { MirzaUpdater.manualCheck(it) }
                         }
-                                }
-                            }*/
-                        }
                     ),
 
                     Preference.PreferenceItem.ListPreference(
