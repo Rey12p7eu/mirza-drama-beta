@@ -31,7 +31,7 @@ import androidx.media3.exoplayer.Renderer
 import androidx.media3.extractor.text.CuesWithTiming
 import androidx.media3.extractor.text.SubtitleParser
 import com.lagradost.cloudstream3.mvvm.logError
-import com.lagradost.cloudstream4.AppSettings
+import com.lagradost.cloudstream3.utils.accountAppSettings
 import com.lagradost.libass.LibassNative
 import androidx.media3.extractor.mkv.UpdatedMatroskaExtractor
 import java.io.File
@@ -81,7 +81,7 @@ class LibassSubtitleSupport private constructor(
 
         fun isEnabled(context: Context): Boolean {
             return try {
-                AppSettings(context).player.libassEnabled.get()
+                accountAppSettings(context).player.libassEnabled.get()
             } catch (t: Throwable) {
                 logError(t)
                 false
