@@ -13,7 +13,6 @@ import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.plugins.PluginManager.deletePlugin
 import com.lagradost.cloudstream3.plugins.PluginManager.getPluginPath
 import com.lagradost.cloudstream3.plugins.PluginManager.unloadPlugin
-import com.lagradost.cloudstream3.plugins.RepositoryManager.PREBUILT_REPOSITORIES
 import com.lagradost.cloudstream3.plugins.RepositoryManager.addRepository
 import com.lagradost.cloudstream3.plugins.RepositoryManager.convertRawGitUrl
 import com.lagradost.cloudstream3.plugins.RepositoryManager.parseRepoUrl
@@ -60,8 +59,8 @@ object AndroidRepositoryManager : RepositoryManager {
     override fun getRepositories(): List<RepositoryInfo> {
         // Baca dari kunci per-akun yang sama dengan tempat addRepository
         // menyimpan, supaya repo yang dimasukkan tidak hilang dari daftar.
-        return ((com.lagradost.cloudstream3.plugins.RepositoryManager.getRepositories())
-            + PREBUILT_REPOSITORIES).map { info ->
+        return com.lagradost.cloudstream3.plugins.RepositoryManager
+            .getAllRepositories().map { info ->
             info.toInfo()
         }
     }

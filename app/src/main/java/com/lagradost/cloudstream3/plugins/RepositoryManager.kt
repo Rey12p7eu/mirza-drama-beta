@@ -112,10 +112,25 @@ object RepositoryManager {
         RepositoryData("LiveTV", "https://raw.githubusercontent.com/Bagasrabiaxmirs123/MirzaStream-LiveTV/main/repo.json"),
     )
 
+    /** Normalizes a repository URL for duplicate detection. */
+    fun normalizeRepoUrl(url: String): String =
+        url.trim().trimEnd('/').lowercase()
+
     val PREBUILT_REPOSITORIES: Array<RepositoryData> by lazy {
         val fromKey = getKey<Array<RepositoryData>>("PREBUILT_REPOSITORIES") ?: emptyArray()
-        (BUILTIN_REPOSITORIES + fromKey).distinctBy { it.url }.toTypedArray()
+        (BUILTIN_REPOSITORIES + fromKey).distinctBy { normalizeRepoUrl(it.url) }.toTypedArray()
     }
+
+    /**
+     * Built-in repositories merged with the ones stored by the user,
+     * deduplicated by URL so a repository that is both built-in and
+     * stored (e.g. added manually before it became built-in) only
+     * appears once, under its built-in name.
+     */
+    fun getAllRepositories(): Array<RepositoryData> =
+        (PREBUILT_REPOSITORIES + getRepositories())
+            .distinctBy { normalizeRepoUrl(it.url) }
+            .toTypedArray()
     private val GH_REGEX =
         Regex("^https://raw.githubusercontent.com/([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)/(.*)$")
 

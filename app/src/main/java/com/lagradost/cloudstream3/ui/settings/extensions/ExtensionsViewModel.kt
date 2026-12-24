@@ -10,7 +10,6 @@ import com.lagradost.cloudstream3.mvvm.debugAssert
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.plugins.PluginManager.getPluginsOnline
 import com.lagradost.cloudstream3.plugins.RepositoryManager
-import com.lagradost.cloudstream3.plugins.RepositoryManager.PREBUILT_REPOSITORIES
 import com.lagradost.cloudstream3.utils.UiText
 import com.lagradost.cloudstream3.utils.txt
 import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
@@ -63,7 +62,7 @@ class ExtensionsViewModel : ViewModel() {
     //TODO CACHE GET REQUESTS
     // DO not use viewModelScope.launchSafe, it will ANR on slow internet
     fun loadStats() = ioSafe {
-        val urls = RepositoryManager.getRepositories() + PREBUILT_REPOSITORIES
+        val urls = RepositoryManager.getAllRepositories()
         val onlinePlugins = urls.toList().amap {
             RepositoryManager.getRepoPlugins(it)?.toList() ?: emptyList()
         }.flatten().distinctBy { it.plugin.url }
@@ -97,7 +96,7 @@ class ExtensionsViewModel : ViewModel() {
     }
 
     private fun repos() =
-    RepositoryManager.getRepositories() + PREBUILT_REPOSITORIES
+    RepositoryManager.getAllRepositories()
 
     fun loadRepositories() {
         val urls = repos()
