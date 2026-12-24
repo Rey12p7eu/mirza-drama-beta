@@ -80,6 +80,7 @@ import com.mihon.presentation.LocalBackPress
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.uuid.Uuid
 
@@ -209,22 +210,23 @@ object TestScreen : Screen {
     }
 
     @Composable
-    fun SelectSingleButton(
+    fun StatusChip(
         name: Int,
-        filtering: PersistentSet<LogLevel>,
-        level: LogLevel,
-        highestLogLevelCount: PersistentMap<LogLevel, Int>,
+        filtering: PersistentSet<ProviderTestStatus>,
+        status: ProviderTestStatus,
+        statusCount: PersistentMap<ProviderTestStatus, Int>,
         onAction: (TestAction) -> Unit,
     ) {
-        val selected = filtering.contains(level)
+        val selected = filtering.contains(status)
         WhiteFilterChip(
             selected = selected,
-            label = "${stringResource(name)} ${highestLogLevelCount[level] ?: 0}"
+            label = "${stringResource(name)} ${statusCount[status] ?: 0}"
         ) {
+            // Tap to filter by this status, tap again to cancel that filter.
             if (selected) {
-                onAction(TestAction.SetLevel(filtering.removing(level)))
+                onAction(TestAction.SetStatusFilter(filtering.removing(status)))
             } else {
-                onAction(TestAction.SetLevel(filtering.adding(level)))
+                onAction(TestAction.SetStatusFilter(filtering.adding(status)))
             }
         }
     }
@@ -254,6 +256,28 @@ object TestScreen : Screen {
 
             item(key = "actions") {
                 ActionRow(state = state, onAction = onAction)
+            }
+
+            if (state.items.sorted.isEmpty() && state.items.data.isNotEmpty()) {
+                item(key = "empty") {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(MaterialTheme.padding.medium),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.test_filter_empty),
+                            textAlign = TextAlign.Center,
+                        )
+                        if (state.filtering.statusFilter.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(MaterialTheme.padding.small))
+                            WhiteButton(text = stringResource(R.string.all)) {
+                                onAction(TestAction.SetStatusFilter(persistentSetOf()))
+                            }
+                        }
+                    }
+                }
             }
 
             items(
@@ -358,33 +382,43 @@ object TestScreen : Screen {
                 .horizontalScroll(state = rememberScrollState())
         ) {
             Spacer(modifier = Modifier.width(MaterialTheme.padding.small))
-            val highestLogLevelCount = state.items.state.highestLogLevelCount
-            SelectSingleButton(
+            val statusCount = state.items.state.statusCount
+            val filtering = state.filtering.statusFilter
+            // "All" is active when no status chip is selected; tapping it resets.
+            WhiteFilterChip(
+                selected = filtering.isEmpty(),
+                label = "${stringResource(R.string.all)} ${state.items.data.size}"
+            ) {
+                if (filtering.isNotEmpty()) {
+                    onAction(TestAction.SetStatusFilter(persistentSetOf()))
+                }
+            }
+            StatusChip(
                 name = R.string.no_data,
-                filtering = state.filtering.levelFilter,
-                level = LogLevel.Verbose,
-                highestLogLevelCount = highestLogLevelCount,
+                filtering = filtering,
+                status = ProviderTestStatus.NoData,
+                statusCount = statusCount,
                 onAction = onAction,
             )
-            SelectSingleButton(
+            StatusChip(
                 name = R.string.test_passed,
-                filtering = state.filtering.levelFilter,
-                level = LogLevel.Info,
-                highestLogLevelCount = highestLogLevelCount,
+                filtering = filtering,
+                status = ProviderTestStatus.Passed,
+                statusCount = statusCount,
                 onAction = onAction,
             )
-            SelectSingleButton(
+            StatusChip(
                 name = R.string.test_warning,
-                filtering = state.filtering.levelFilter,
-                level = LogLevel.Warning,
-                highestLogLevelCount = highestLogLevelCount,
+                filtering = filtering,
+                status = ProviderTestStatus.Warning,
+                statusCount = statusCount,
                 onAction = onAction,
             )
-            SelectSingleButton(
+            StatusChip(
                 name = R.string.test_failed,
-                filtering = state.filtering.levelFilter,
-                level = LogLevel.Error,
-                highestLogLevelCount = highestLogLevelCount,
+                filtering = filtering,
+                status = ProviderTestStatus.Failed,
+                statusCount = statusCount,
                 onAction = onAction,
             )
             Spacer(modifier = Modifier.width(MaterialTheme.padding.small))
@@ -395,10 +429,10 @@ object TestScreen : Screen {
     fun ActionRow(state: TestState, onAction: (TestAction) -> Unit) {
         val loading = state.activeQueries > 0
         /** Only failed providers that come from a plugin file can be deleted */
-        val failedCount = state.items.data.values.count {
-            it.result != null
-                    && it.sourcePlugin != null
-                    && (it.highestLogLevel == LogLevel.Error || it.highestLogLevel == LogLevel.Fatal)
+        val failedCount = remember(state.items.data) {
+            state.items.data.values.count {
+                it.sourcePlugin != null && it.status == ProviderTestStatus.Failed
+            }
         }
         var confirmDeleteFailed by remember { mutableStateOf(false) }
 

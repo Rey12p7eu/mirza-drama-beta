@@ -236,6 +236,9 @@ class GeneralPreferences(preferences: PreferenceStore) {
     val testCheckSearch = preferences.getBoolean("test_check_search_key", true)
     val testCheckPlayback = preferences.getBoolean("test_check_playback_key", true)
 
+    /** Provider test status filter chips (empty = show all), persisted per account. */
+    val testStatusFilter = preferences.getStringSet("test_status_filter_key", emptySet())
+
     /** Very weird setKey based usage, just having this setting might not do it */
     val jsdelivrProxy = preferences.getBoolean("jsdelivr_proxy_key", false)
 

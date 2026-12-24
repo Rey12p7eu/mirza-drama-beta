@@ -27,6 +27,7 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.collections.immutable.toPersistentSet
@@ -58,6 +59,16 @@ data class ImmutableTestResult(
     val isLoading: Boolean = false,
     val result: TestResultProvider? = null,
 ) : UniqueItem {
+    /** Chip category: untested, or the worst log level of the finished test. */
+    val status: ProviderTestStatus
+        get() = when {
+            result == null -> ProviderTestStatus.NoData
+            highestLogLevel == LogLevel.Error || highestLogLevel == LogLevel.Fatal ->
+                ProviderTestStatus.Failed
+            highestLogLevel == LogLevel.Warning -> ProviderTestStatus.Warning
+            else -> ProviderTestStatus.Passed
+        }
+
     fun addMessage(message: LogItem): ImmutableTestResult {
         val lastMessage = log.lastOrNull()
 
@@ -80,37 +91,46 @@ data class ImmutableTestResult(
     }
 }
 
+/** The four Provider test status chips, derived from the test result. */
+enum class ProviderTestStatus {
+    NoData, Passed, Warning, Failed
+}
+
 @Immutable
 data class FilterTestResults(
     val searchFilter: FilterByQuery<ImmutableTestResult> = FilterByQuery(query = "") { it.name },
-    val levelFilter: PersistentSet<LogLevel> = LogLevel.entries.toPersistentSet(),
+    /** Selected status chips; empty means no status filtering (show all). */
+    val statusFilter: PersistentSet<ProviderTestStatus> = persistentSetOf(),
 ) : Function1<ImmutableTestResult, Boolean> {
     override fun invoke(result: ImmutableTestResult): Boolean =
-        levelFilter.contains(result.highestLogLevel) && searchFilter(result)
+        // A provider that is currently being tested stays visible so its row
+        // does not vanish mid-test when a status filter is active.
+        (result.isLoading || statusFilter.isEmpty() || statusFilter.contains(result.status)) &&
+            searchFilter(result)
 
     fun setQuery(newQuery: String): FilterTestResults {
         return copy(searchFilter = searchFilter.update(newQuery))
     }
 
-    fun setLevel(newLevel: PersistentSet<LogLevel>): FilterTestResults {
-        return copy(levelFilter = newLevel)
+    fun setStatus(newStatus: PersistentSet<ProviderTestStatus>): FilterTestResults {
+        return copy(statusFilter = newStatus)
     }
 }
 
 @Immutable
 data class DerivedTestState(
-    val highestLogLevelCount: PersistentMap<LogLevel, Int> = zero
+    val statusCount: PersistentMap<ProviderTestStatus, Int> = zero
 ) : DerivedState<DerivedTestState, ImmutableTestResult> {
     companion object {
-        val zero = LogLevel.entries.associateWith { 0 }.toPersistentMap()
+        val zero = ProviderTestStatus.entries.associateWith { 0 }.toPersistentMap()
     }
 
     override fun clearing(): DerivedTestState = DerivedTestState()
     override fun adding(value: ImmutableTestResult): DerivedTestState =
-        copy(highestLogLevelCount = highestLogLevelCount.edit(value.highestLogLevel) { plus(1) })
+        copy(statusCount = statusCount.edit(value.status) { plus(1) })
 
     override fun removing(value: ImmutableTestResult): DerivedTestState =
-        copy(highestLogLevelCount = highestLogLevelCount.edit(value.highestLogLevel) { minus(1) })
+        copy(statusCount = statusCount.edit(value.status) { minus(1) })
 }
 
 
@@ -152,7 +172,7 @@ sealed class TestAction {
     data class CancelSingle(val uuid: Uuid) : TestAction()
     data class DeleteSingle(val uuid: Uuid) : TestAction()
     data class Search(val query: String) : TestAction()
-    data class SetLevel(val level: PersistentSet<LogLevel>) : TestAction()
+    data class SetStatusFilter(val status: PersistentSet<ProviderTestStatus>) : TestAction()
     data class SetChecks(
         val checkHomepage: Boolean,
         val checkSearch: Boolean,
@@ -178,11 +198,17 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
         // Load the ticked checks (persisted per account); defaults are all on.
         CloudStreamApp.context?.let { ctx ->
             val settings = accountAppSettings(ctx)
+            val savedFilter = settings.general.testStatusFilter.get()
+                .mapNotNull { name -> ProviderTestStatus.entries.firstOrNull { it.name == name } }
+                .toPersistentSet()
             updateState {
+                val newFiltering = filtering.setStatus(savedFilter)
                 copy(
                     checkHomepage = settings.general.testCheckHomepage.get(),
                     checkSearch = settings.general.testCheckSearch.get(),
                     checkPlayback = settings.general.testCheckPlayback.get(),
+                    filtering = newFiltering,
+                    items = items.filteringBy(newFiltering),
                 )
             }
         }
@@ -297,11 +323,6 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
                         )
                     } + items.data).toPersistentMap()
 
-                    val map = LogLevel.entries.associateWith { 0 }.toMutableMap()
-                    for (entry in newData) {
-                        map[entry.value.highestLogLevel] = map[entry.value.highestLogLevel]!! + 1
-                    }
-
                     copy(
                         internalApis = newInternalApis,
                         items = items.setTo(newData),
@@ -316,10 +337,15 @@ class TestViewModel2 : ViewModel(), StateContainer<TestState> by DefaultStateCon
                 }
             }
 
-            is TestAction.SetLevel -> {
+            is TestAction.SetStatusFilter -> {
                 updateState {
-                    val newFiltering = filtering.setLevel(action.level)
+                    val newFiltering = filtering.setStatus(action.status)
                     copy(filtering = newFiltering, items = items.filteringBy(newFiltering))
+                }
+                // Persist the status filter (per account) so it survives restarts.
+                CloudStreamApp.context?.let { ctx ->
+                    accountAppSettings(ctx).general.testStatusFilter
+                        .set(action.status.map { it.name }.toSet())
                 }
             }
         }
