@@ -248,21 +248,8 @@ fun Preview() {
 
 
 object ExtensionsScreen : Screen {
-    // Sandi untuk membuka layar Extensions (ditentukan pengguna).
-    private const val EXTENSIONS_PIN = "081545"
-
     @Composable
     override fun Content() {
-        // Kunci sandi: minta sandi setiap kali layar Extensions dibuka.
-        var isUnlocked by remember { mutableStateOf(false) }
-        val backPress = LocalBackPress.current
-        if (!isUnlocked) {
-            ExtensionsPinDialog(
-                onUnlocked = { isUnlocked = true },
-                onCancel = { backPress?.invoke() }
-            )
-            return
-        }
         val settings = rememberAccountAppSettings()
         val viewModel =
             viewModel<ExtensionsViewModel2> {
@@ -284,70 +271,6 @@ object ExtensionsScreen : Screen {
             }
         }
         Content(state = state, onAction = viewModel::onAction, highLightState = highLight)
-    }
-
-    @Composable
-    private fun ExtensionsPinDialog(
-        onUnlocked: () -> Unit,
-        onCancel: () -> Unit,
-    ) {
-        var pin by remember { mutableStateOf("") }
-        var isError by remember { mutableStateOf(false) }
-
-        fun checkPin() {
-            if (pin == EXTENSIONS_PIN) {
-                onUnlocked()
-            } else {
-                isError = true
-                pin = ""
-            }
-        }
-
-        AlertDialog(
-            onDismissRequest = onCancel,
-            properties = DialogProperties(
-                dismissOnBackPress = true,
-                dismissOnClickOutside = false
-            ),
-            title = { Text("Extensions terkunci") },
-            text = {
-                Column {
-                    Text("Masukkan sandi untuk membuka Extensions.")
-                    Spacer(modifier = Modifier.height(12.dp))
-                    TextField(
-                        value = pin,
-                        onValueChange = {
-                            pin = it.filter { c -> c.isDigit() }.take(6)
-                            isError = false
-                        },
-                        placeholder = { Text("Sandi") },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        keyboardActions = KeyboardActions(onDone = { checkPin() }),
-                        isError = isError,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    if (isError) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            "Sandi salah, coba lagi.",
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { checkPin() }) {
-                    Text("Buka")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onCancel) {
-                    Text("Batal")
-                }
-            }
-        )
     }
 
     @Composable
